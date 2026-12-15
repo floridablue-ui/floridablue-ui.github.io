@@ -402,10 +402,17 @@ addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{
   if(fsOpen){const i=cur();layoutFs();track.scrollTo({left:i*track.clientWidth,behavior:'instant'});nav()}
   const w=$('cards').clientWidth;if(w!==lastW){lastW=w;if(!focusHold)renderOn()}
 },120)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else lock()});
+/* 앱을 열면 띄워 둔 바코드를 바로 전체화면으로 (1분 넘게 다른 앱에 있다 돌아올 때도) */
+let hiddenAt=0;
+function autoOpen(){if(!fsOpen&&S.on.length&&!document.activeElement.matches('input,textarea'))openFs(0)}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){flush();hiddenAt=Date.now()}
+  else{lock();if(hiddenAt&&Date.now()-hiddenAt>60000)autoOpen()}
+});
 addEventListener('pagehide',flush);
 
 renderAll();lastW=$('cards').clientWidth;
+requestAnimationFrame(autoOpen);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
