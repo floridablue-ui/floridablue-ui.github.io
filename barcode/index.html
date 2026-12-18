@@ -56,6 +56,9 @@ h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chips button{min-height:44px;padding:0 14px;border-radius:999px;background:light-dark(#f0f0ec,#232326);color:var(--ink);font-weight:600;font-size:17px}
 .chips button[aria-pressed=true]{background:var(--ac);color:var(--acink)}
+.chips button.cur{box-shadow:0 0 0 3px #2a7de1}
+#multiBox{margin-top:6px}
+#multiGo{width:100%}
 #ocr .hint{margin-top:10px}
 #ocr .row{margin-top:8px;gap:8px}
 #fix{margin-top:12px;padding-top:10px;box-shadow:inset 0 1px var(--line)}
@@ -86,6 +89,13 @@ h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
     <input id="mName" placeholder="이름 (선택)" aria-label="이름">
     <button class="pri" id="mGo">만들기</button>
   </form>
+  <details id="multiBox">
+    <summary>여러 개 한 번에 입력</summary>
+    <textarea id="multi" class="mono" placeholder="한 줄에 하나씩&#10;F8632329&#10;홍길동 AB12345" autocapitalize="none" autocorrect="off" spellcheck="false"></textarea>
+    <p class="hint">한 줄에 코드 하나씩 적어 주세요. 이름을 붙이려면 코드 앞에 이름과 띄어쓰기를 두세요. 목록에는 저장되지 않고 바로 띄워져요.</p>
+    <div class="row"><button type="button" id="multiGo" class="pri">모두 띄우기</button></div>
+    <p id="multiMsg" class="msg" aria-live="polite"></p>
+  </details>
   <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
   <input type="file" id="picIn" accept="image/*" hidden>
   <p id="mMsg" aria-live="polite"></p>
@@ -313,6 +323,14 @@ function renderAll(){$('fmt').value=S.fmt;renderOn();renderList()}
 /* ── 직접 입력 ── */
 $('mk').addEventListener('submit',e=>{
   e.preventDefault();
+  const many=!$('ocr').hidden?sel.filter(o=>o.on):[];
+  if(many.length>1){
+    for(const o of many){const c=o.code.normalize('NFKC').trim();
+      if(!c||!/^[\x21-\x7E]+$/.test(c)||!canMake(c)){setCur(sel.indexOf(o));$('mMsg').textContent='"'+(c||'빈 코드')+'"는 바코드로 만들 수 없어요. 고치거나 눌러서 빼 주세요.';return}}
+    S.on.unshift(...many.map(o=>({id:uid(),ref:'',name:'',code:o.code.normalize('NFKC').trim(),memo:''})));
+    $('mMsg').textContent='';$('mCode').value='';$('mName').value='';$('mCode').blur();$('mName').blur();
+    ocrClose();save();renderAll();return;
+  }
   const code=$('mCode').value.normalize('NFKC').trim();
   const name=$('mName').value.trim();
   if(!code){$('mMsg').textContent='코드를 입력해 주세요.';$('mCode').focus();return}
@@ -344,7 +362,7 @@ function ocrWorker(){
 function ocrRelease(){clearTimeout(ocrIdle);ocrIdle=setTimeout(()=>{const p=ocrW;ocrW=null;p&&p.then(w=>w.terminate()).catch(()=>{})},90000)}
 let ocrBusy=false;
 const ocrSt=t=>{$('ocrSt').textContent=t};
-function ocrClose(){ocrRun++;ocrBusy=false;$('ocr').hidden=true;$('ocrChips').innerHTML='';$('fix').hidden=true;$('pick').hidden=true;fixAt=-1;$('ocrImg').hidden=true;if(ocrUrl){URL.revokeObjectURL(ocrUrl);ocrUrl=''}}
+function ocrClose(){sel=[];ocrCur=-1;$('mGo').textContent='만들기';ocrRun++;ocrBusy=false;$('ocr').hidden=true;$('ocrChips').innerHTML='';$('fix').hidden=true;$('pick').hidden=true;fixAt=-1;$('ocrImg').hidden=true;if(ocrUrl){URL.revokeObjectURL(ocrUrl);ocrUrl=''}}
 function ocrHint(t){$('ocrHint').textContent=t||'';$('ocrHint').hidden=!t}
 function shoot(pick){camBusy=true;ocrWorker().catch(()=>{});const i=$(pick?'picIn':'camIn');i.value='';i.click()}
 $('camBtn').onclick=()=>shoot(false);
@@ -388,12 +406,19 @@ function candidates(data){
   if(!lines.length)for(const t of String(data.text||'').split(/\s+/))add(t,50,0);
   return [...out.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8).map(e=>e[0]);
 }
-function pickChip(code){
-  $('mCode').value=code;changed.clear();fixAt=-1;
-  $('ocrChips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.code===code));
-  $('mMsg').textContent='';
-  ocrHint('코드 칸에 넣었어요. 사진과 한 글자씩 맞는지 보고 만들기를 누르세요. 0과 O, 1과 I·l, 5와 S, 8과 B를 특히 확인하세요.');
-  renderFix();
+/* 읽은 코드 고르기: 여러 개 고를 수 있음. 파란 테두리 = 지금 코드 칸에서 고치는 코드 */
+let sel=[],ocrCur=-1;
+function renderChips(){
+  $('ocrChips').innerHTML=sel.map((o,i)=>`<button type="button" class="mono${i===ocrCur?' cur':''}" data-i="${i}" aria-pressed="${o.on}">${o.on?'✓ ':''}${esc(o.code||'(빈 코드)')}</button>`).join('');
+  const n=sel.filter(o=>o.on).length;
+  $('mGo').textContent=(!$('ocr').hidden&&n>1)?n+'개 만들기':'만들기';
+}
+function setCur(i){
+  ocrCur=i;$('mCode').value=i>=0?sel[i].code:'';changed.clear();fixAt=-1;$('mMsg').textContent='';
+  renderChips();renderFix();
+  const n=sel.filter(o=>o.on).length;
+  if(sel.length>1)ocrHint(n>1?n+'개를 골랐어요. 파란 테두리 코드가 코드 칸에 있어요. 다른 코드를 고치려면 그 코드를 누르세요. 다 맞으면 \''+n+'개 만들기\'를 누르세요.':'맞는 코드를 누르세요. 여러 개를 누르면 한 번에 만들 수 있어요. 고른 코드를 한 번 더 누르면 빠져요.');
+  else ocrHint('코드 칸에 넣었어요. 사진과 한 글자씩 맞는지 보고 만들기를 누르세요. 0과 O, 1과 I·l, 5와 S, 8과 B를 특히 확인하세요.');
 }
 async function readPhoto(file){
   const run=++ocrRun;ocrBusy=true;
@@ -415,10 +440,10 @@ async function readPhoto(file){
       ocrSt('코드를 찾지 못했어요');
       ocrHint('코드가 화면 가운데에 크게, 흔들리지 않게 다시 찍어 보세요. 코드 칸을 길게 누르고 \'텍스트 스캔\'을 눌러 읽을 수도 있어요.');
     }else{
-      ocrSt(list.length===1?'이 코드를 읽었어요':'읽은 코드 '+list.length+'개 · 맞는 것을 누르세요');
-      $('ocrChips').innerHTML=list.map(c=>`<button type="button" class="mono" data-code="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('');
-      if(list.length===1)pickChip(list[0]);
-      else ocrHint('누르면 코드 칸에 들어가요. 넣은 뒤 사진과 맞는지 확인하고 만들기를 누르세요.');
+      ocrSt(list.length===1?'이 코드를 읽었어요':'읽은 코드 '+list.length+'개 · 맞는 것을 누르세요 (여러 개 가능)');
+      sel=list.map(c=>({code:c,on:false}));ocrCur=-1;
+      if(list.length===1){sel[0].on=true;setCur(0)}
+      else setCur(-1);
     }
   }catch(e){
     if(run!==ocrRun)return;
@@ -429,7 +454,8 @@ async function readPhoto(file){
     ocrRelease();
   }
 }
-$('ocrChips').onclick=e=>{const b=e.target.closest('[data-code]');if(b)pickChip(b.dataset.code)};
+$('ocrChips').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,o=sel[i];if(!o)return;
+  if(!o.on){o.on=true;setCur(i)}else if(ocrCur!==i)setCur(i);else{o.on=false;setCur(sel.findIndex(x=>x.on))}};
 
 /* ── 한 글자만 고치기: 코드를 글자 칸으로 보여 주고, 누른 칸만 바꿈 ── */
 const LOOK=['0OoDQ','1lIi7!','5Ss','8B','2Zz','6Gb','9gq','4A','Cc','Kk','Pp','Uu','Vv','Ww','Xx','Yy','Jj','Mm','Nn','Ee','Ff','Hh','Rr','Tt','-_','.,'];
@@ -461,14 +487,32 @@ function replaceAt(i,to){
   if([...to].length!==1){for(const k of [...changed])if(k>=i)changed.delete(k)}
   if(to)changed.add(i);
   fixAt=-1;$('mMsg').textContent='';
-  $('ocrChips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.code===$('mCode').value));
+  if(ocrCur>=0&&sel[ocrCur]){sel[ocrCur].code=$('mCode').value;renderChips()}
   renderFix();
 }
 $('tiles').onclick=e=>{const b=e.target.closest('[data-at]');if(!b)return;const i=+b.dataset.at;fixAt=fixAt===i?-1:i;renderFix()};
 $('pickO').onclick=e=>{const b=e.target.closest('[data-to]');if(b)replaceAt(fixAt,b.dataset.to)};
 $('pickO').addEventListener('keydown',e=>{if(e.target.id==='pickIn'&&e.key==='Enter'){e.preventDefault();const t=e.target.value.normalize('NFKC').replace(/\s/g,'');if(t){e.target.blur();replaceAt(fixAt,t)}}});
 $('pickO').addEventListener('change',e=>{if(e.target.id!=='pickIn')return;const t=e.target.value.normalize('NFKC').replace(/\s/g,'');if(t&&fixAt>=0)replaceAt(fixAt,t)});
-$('mCode').addEventListener('input',()=>{changed.clear();fixAt=-1;renderFix()});
+$('mCode').addEventListener('input',()=>{changed.clear();fixAt=-1;if(!$('ocr').hidden&&ocrCur>=0&&sel[ocrCur]){sel[ocrCur].code=$('mCode').value;renderChips()}renderFix()});
+
+/* ── 여러 개 한 번에 입력: 한 줄에 하나, "이름 코드" 또는 "코드" ── */
+$('multiGo').onclick=()=>{
+  const good=[],bad=[];
+  for(let line of $('multi').value.split(/\r?\n/)){
+    line=line.normalize('NFKC').trim();if(!line)continue;
+    const m=line.match(/^(?:(.*?)[\s,\t]+)?(\S+)$/);
+    const code=m?m[2]:'',name=m&&m[1]?m[1].replace(/[\s,]+$/,'').trim():'';
+    if(code&&/^[\x21-\x7E]+$/.test(code)&&canMake(code))good.push({id:uid(),ref:'',name:'',code,memo:name});else bad.push(line);
+  }
+  if(!good.length){$('multiMsg').textContent=bad.length?'만들 수 있는 코드가 없어요. 코드는 영문·숫자·기호만 쓸 수 있어요.':'코드를 한 줄에 하나씩 적어 주세요.';return}
+  S.on.unshift(...good);
+  $('multi').value=bad.join('\n');$('multi').blur();
+  $('multiMsg').textContent=good.length+'개 띄웠어요'+(bad.length?'\n만들 수 없는 '+bad.length+'줄은 입력칸에 남겨 두었어요.':'');
+  if(!bad.length)$('multiBox').open=false;
+  save();renderAll();
+  $('onSec').scrollIntoView({behavior:'smooth',block:'start'});
+};
 
 /* ── 목록 읽기 ── */
 const RE=/^(.*?[^\s,;:|\/-])(?:[\s,;:|\/-]+|(?<=[^\x00-\x7F]))([A-Za-z0-9][A-Za-z0-9-]*)$/u;
