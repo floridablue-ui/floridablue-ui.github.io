@@ -18,7 +18,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f6f6f4,#0e0e0f);--card:light-dark(#fff,#18181a);--ink:light-dark(#111,#f2f2f0);--mute:light-dark(#62625e,#a0a0a3);--line:light-dark(#e3e3df,#2a2a2d);--ac:light-dark(#111,#f2f2f0);--acink:light-dark(#fff,#111);--sh:light-dark(0 1px 2px rgba(0,0,0,.04) ,none)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
 button,input,textarea,select{font:inherit;font-size:16px;color:inherit;letter-spacing:inherit}
 button{min-height:44px;border:0;background:none;padding:0 4px;cursor:pointer;font-size:15px;font-weight:600;color:var(--mute);border-radius:10px}
 button:hover{color:var(--ink)}
@@ -26,7 +26,8 @@ button.pri{background:var(--ac);color:var(--acink);border-radius:999px;padding:0
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .wrap{max-width:560px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 header{padding-top:env(safe-area-inset-top)}
-.mono{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.mono{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;font-variant-numeric:tabular-nums;word-break:break-all}
+:focus:not(:focus-visible){outline:0}
 .sub{font-size:13px;font-weight:500;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -36,27 +37,40 @@ header{padding-top:env(safe-area-inset-top)}
 <style>
 header .wrap{padding-top:12px;padding-bottom:0;display:flex;justify-content:space-between;align-items:center;min-height:48px}
 h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
+#sync{text-align:end}
+#upd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0;padding:6px 6px 6px 14px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:500}
+#upd[hidden]{display:none}
+#upd button{min-height:36px;padding:0 14px;border-radius:999px;background:var(--bg);color:var(--ink);font-size:14px}
 </style>
-<header><div class="wrap"><h1>바코드</h1><span id="sync" class="sub" aria-live="polite">이 폰에 저장됨 · 오프라인 가능</span></div></header>
+<header><div class="wrap"><h1>바코드</h1><span id="sync" class="sub" aria-live="polite">이 폰에만 저장</span></div></header>
 
 <style>
 #mkSec{padding-top:8px}
+.hd button,details summary{font-size:14px!important;font-weight:500!important}
 .mk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;background:var(--card);border-radius:16px;padding:8px;box-shadow:var(--sh)}
 .mk input{min-height:50px;border:0;border-radius:10px;background:transparent;padding:6px 10px}
 .mk #mCode{font-size:22px;font-weight:600}
+.mk #mCode::placeholder{font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;font-size:18px;font-weight:500;letter-spacing:0}
+.mk.bad{box-shadow:inset 0 0 0 1.5px #d33}
 .mk .cam{width:56px;min-height:50px;justify-self:end;padding:0;display:grid;place-items:center;color:var(--ink);background:light-dark(#f0f0ec,#232326);border-radius:12px}
 .mk .cam svg{width:24px;height:24px}
 #ocr{margin-top:8px;background:var(--card);border-radius:16px;padding:10px 12px 12px;box-shadow:var(--sh)}
 #ocr[hidden]{display:none}
 #ocr .ohd{display:flex;align-items:center;gap:8px}
 #ocr .ost{flex:1;font-size:14px;font-weight:500;color:var(--ink)}
-#ocr .ohd button{min-height:40px;font-size:22px;font-weight:300;width:40px}
+#ocr .ohd button{min-height:44px;font-size:24px;font-weight:300;width:44px}
+#ocrBar{height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin:2px 0 4px}
+#ocrBar[hidden]{display:none}
+#ocrBar i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
+#ocrBar.wait i{width:30%;animation:slide 1.2s ease-in-out infinite}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+#ocrGo{width:100%;margin-top:12px}
 #ocrImg{display:block;max-width:100%;max-height:140px;margin:6px auto 0;border-radius:8px}
 #ocrImg[hidden]{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chips button{min-height:44px;padding:0 14px;border-radius:999px;background:light-dark(#f0f0ec,#232326);color:var(--ink);font-weight:600;font-size:17px}
 .chips button[aria-pressed=true]{background:var(--ac);color:var(--acink)}
-.chips button.cur{box-shadow:0 0 0 3px #2a7de1}
+.chips button.cur{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
 #multiBox{margin-top:6px}
 #multiGo{width:100%}
 #ocr .hint{margin-top:10px}
@@ -64,10 +78,10 @@ h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
 #fix{margin-top:12px;padding-top:10px;box-shadow:inset 0 1px var(--line)}
 #fix[hidden],#pick[hidden]{display:none}
 #fix .fl{font-size:13px;color:var(--mute);margin:0 2px 8px}
-.tiles{display:flex;flex-wrap:wrap;gap:4px}
-.tiles button{min-width:34px;min-height:46px;padding:0 4px;border-radius:8px;background:light-dark(#f0f0ec,#232326);color:var(--ink);font-size:22px;font-weight:600}
+.tiles{display:flex;flex-wrap:wrap;gap:6px}
+.tiles button{min-width:40px;min-height:46px;padding:0 4px;border-radius:8px;background:light-dark(#f0f0ec,#232326);color:var(--ink);font-size:22px;font-weight:600}
 .tiles button[aria-pressed=true]{background:var(--ac);color:var(--acink)}
-.tiles button.ch{box-shadow:inset 0 -3px #2a7de1}
+.tiles button.ch{box-shadow:inset 0 -3px var(--ink);opacity:.75}
 #pick{margin-top:10px;background:light-dark(#f6f6f3,#1f1f22);border-radius:12px;padding:10px}
 #pick .pl{font-size:13px;color:var(--mute);margin:0 2px 8px}
 #pick .opts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -79,16 +93,35 @@ h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
 .mk input:focus{outline:0;background:light-dark(#f4f4f1,#202023)}
 .mk .pri{min-height:50px;align-self:end}
 #mMsg{font-size:13px;color:#d33;margin:6px 4px 0;min-height:0}
+#mMsg:empty{display:none}
 </style>
 <main class="wrap">
 <section id="mkSec">
-  <div class="hd"><span class="sub">직접 입력</span></div>
+  <p id="upd" hidden><span>새 버전이 있어요</span><button type="button" id="updGo">다시 열기</button></p>
   <form class="mk" id="mk" autocomplete="off">
-    <input id="mCode" class="mono" placeholder="코드 (영문·숫자)" aria-label="바코드로 만들 코드" autocapitalize="characters" spellcheck="false" autocorrect="off" enterkeyhint="go">
+    <input id="mCode" class="mono" placeholder="코드 입력" aria-label="바코드로 만들 코드" autocapitalize="characters" spellcheck="false" autocorrect="off" enterkeyhint="go" maxlength="48">
     <button type="button" class="cam" id="camBtn" aria-label="사진 찍어서 코드 읽기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg></button>
     <input id="mName" placeholder="이름 (선택)" aria-label="이름">
     <button class="pri" id="mGo">만들기</button>
   </form>
+  <p id="mMsg" aria-live="polite"></p>
+  <div id="ocr" hidden aria-live="polite">
+    <div class="ohd"><span id="ocrSt" class="ost"></span><button type="button" id="ocrX" aria-label="사진 읽기 닫기">×</button></div>
+    <div id="ocrBar" hidden><i></i></div>
+    <img id="ocrImg" alt="찍은 사진" hidden>
+    <div id="ocrChips" class="chips"></div>
+    <div id="fix" hidden>
+      <p class="fl">틀린 글자를 눌러 바꾸세요</p>
+      <div id="tiles" class="tiles" role="group" aria-label="코드 글자"></div>
+      <div id="pick" hidden>
+        <p id="pickL" class="pl"></p>
+        <div id="pickO" class="opts"></div>
+      </div>
+    </div>
+    <p id="ocrHint" class="hint" hidden></p>
+    <div class="row"><button type="button" id="ocrAgain">다시 찍기</button><button type="button" id="ocrPick">앨범에서 고르기</button></div>
+    <button type="button" id="ocrGo" class="pri" hidden>이 코드로 만들기</button>
+  </div>
   <details id="multiBox">
     <summary>여러 개 한 번에 입력</summary>
     <textarea id="multi" class="mono" placeholder="한 줄에 하나씩&#10;F8632329&#10;홍길동 AB12345" autocapitalize="none" autocorrect="off" spellcheck="false"></textarea>
@@ -98,40 +131,27 @@ h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
   </details>
   <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
   <input type="file" id="picIn" accept="image/*" hidden>
-  <p id="mMsg" aria-live="polite"></p>
-  <div id="ocr" hidden aria-live="polite">
-    <div class="ohd"><span id="ocrSt" class="ost"></span><button type="button" id="ocrX" aria-label="사진 읽기 닫기">×</button></div>
-    <img id="ocrImg" alt="찍은 사진" hidden>
-    <div id="ocrChips" class="chips"></div>
-    <div id="fix" hidden>
-      <p class="fl">한 글자만 틀렸으면 그 글자를 눌러 바꾸세요</p>
-      <div id="tiles" class="tiles" role="group" aria-label="코드 글자"></div>
-      <div id="pick" hidden>
-        <p id="pickL" class="pl"></p>
-        <div id="pickO" class="opts"></div>
-      </div>
-    </div>
-    <p id="ocrHint" class="hint" hidden></p>
-    <div class="row"><button type="button" id="ocrAgain">다시 찍기</button><button type="button" id="ocrPick">앨범에서 고르기</button></div>
-  </div>
 </section>
 
 <style>
 section{padding-top:8px}
-#onSec{padding-top:20px}
+#onSec{padding-top:24px}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;margin-bottom:4px}
 .cards{display:grid;gap:10px}
 .bc{background:#fff;color:#111;border-radius:16px;padding:8px 16px 12px;box-shadow:var(--sh)}
 .bc .top{display:flex;gap:2px;align-items:center}
 .bc input{flex:1;min-height:40px;border:0;border-bottom:1px solid transparent;border-radius:0;padding:2px 0;background:transparent;color:#111;font-size:18px;font-weight:700;letter-spacing:-.02em}
 .bc input:focus{outline:0;border-bottom-color:#111}
-.bc input::placeholder{color:#a6a6a1;font-weight:600}
+.bc input::placeholder{color:#b0b0aa;font-weight:400;font-size:15px}
 .bc .x{flex:none;width:44px;color:#77776f;font-size:24px;font-weight:300}
 .bc .x:hover{color:#111}
 .bc .tap{display:block;width:100%;padding:8px 0 0;border-radius:8px;background:#fff;color:#111;font-weight:400}
 .bc svg{display:block;margin:0 auto}
-.bc .meta{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:14px;color:#62625e}
-.bc .cd{color:#111;font-size:16px;font-weight:500;margin-inline-start:auto}
+.bc .meta{display:flex;justify-content:center;gap:10px;margin-top:6px;font-size:14px;color:#62625e}
+.bc.old .top input{color:#77776f}
+.bc .age{font-size:12px;color:#62625e;margin-inline-end:4px;flex:none}
+.bc .warn{font-size:13px;color:#b42318;text-align:center;margin-top:4px}
+.bc .cd{color:#111;font-size:16px;font-weight:500}
 .empty{border:1px dashed var(--line);border-radius:16px;padding:22px 20px;text-align:center;color:var(--mute);font-size:15px}
 </style>
 <section id="onSec">
@@ -140,7 +160,7 @@ section{padding-top:8px}
 </section>
 
 <style>
-#listSec{padding-top:28px}
+#listSec{padding-top:24px}
 input[type=search],textarea,select{width:100%;min-height:48px;border:0;border-radius:14px;background:var(--card);padding:12px 16px;box-shadow:var(--sh)}
 input[type=search]:focus,textarea:focus,select:focus{outline:1px solid var(--ink)}
 .lst{list-style:none;margin:10px 0 0;padding:0;background:var(--card);border-radius:16px;max-height:56vh;overflow:auto;box-shadow:var(--sh)}
@@ -149,7 +169,8 @@ input[type=search]:focus,textarea:focus,select:focus{outline:1px solid var(--ink
 .lst .it{flex:1;display:flex;align-items:center;gap:12px;text-align:start;min-height:56px;padding:8px 18px;color:var(--ink);font-weight:500;border-radius:0}
 .lst .it b{flex:1;font-weight:500}
 .lst .mono{color:var(--mute);font-size:14px}
-.lst .it[aria-pressed=true]{box-shadow:inset 3px 0 var(--ink)}
+.lst .it::after{content:"";width:18px;flex:none;text-align:end;font-weight:700}
+.lst .it[aria-pressed=true]::after{content:"✓"}
 .lst .it[aria-pressed=true] b{font-weight:700}
 .lst .del{display:none;flex:none;font-size:14px;margin-inline-end:12px;color:#d33}
 .lst.edit .del{display:inline-block}
@@ -163,8 +184,12 @@ textarea{min-height:130px;resize:vertical}
 .hint{font-size:13px;color:var(--mute);margin:8px 2px 0}
 .row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:12px}
 #add{width:100%}
+#wipe{color:#d33;margin-top:12px}
+#copy{border:1px solid var(--line);padding:0 16px;border-radius:999px;color:var(--ink)}
 .msg{font-size:13px;color:var(--ink);min-height:20px;margin:8px 2px;white-space:pre-line}
 label.hint{display:block;margin:12px 2px 6px}
+.tg{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:8px;font-size:15px}
+.tg input{width:22px;height:22px;accent-color:var(--ink);margin:0}
 </style>
 <section id="listSec">
   <div class="hd"><span id="listH" class="sub">목록</span><button id="editBtn">편집</button></div>
@@ -184,7 +209,9 @@ label.hint{display:block;margin:12px 2px 6px}
     <summary>설정 · 백업</summary>
     <label for="fmt" class="hint">바코드 형식</label>
     <select id="fmt"><option value="CODE128">Code 128</option><option value="CODE39">Code 39</option></select>
-    <div class="row"><button id="copy">목록 복사 (백업)</button><button id="wipe">목록 전체 삭제</button></div>
+    <label class="tg"><input type="checkbox" id="autoFs"> 만들면 바로 크게 보기</label>
+    <div class="row"><button id="copy">목록 복사 (백업)</button></div>
+    <button id="wipe">목록 전체 삭제</button>
     <p class="hint">목록은 이 폰에만 저장됩니다. 가끔 복사해서 메모 앱에 백업해 두세요. 백업한 글을 '목록 붙여넣기'에 다시 넣으면 그대로 복구됩니다.</p>
     <p id="msg2" class="msg" aria-live="polite"></p>
   </details>
@@ -194,33 +221,34 @@ label.hint{display:block;margin:12px 2px 6px}
 <style>
 #fs{position:fixed;inset:0;background:#fff;color:#111;z-index:9;display:flex;flex-direction:column}
 #fs[hidden]{display:none}
-.fbar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;padding-top:max(6px,env(safe-area-inset-top))}
+.fbar{display:flex;justify-content:space-between;align-items:center;padding:6px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));padding-top:max(6px,env(safe-area-inset-top))}
 .fbar button{color:#444;min-width:48px;font-size:15px}
 .fbar #close{font-size:22px;font-weight:400}
-.fbar #rot[aria-pressed=true]{color:#111;text-decoration:underline;text-underline-offset:4px}
+.fbar #rot{padding:0 14px;border-radius:999px}
+.fbar #rot[aria-pressed=true]{background:#111;color:#fff}
 .track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .track::-webkit-scrollbar{display:none}
-.slide{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 24px 88px;overflow:hidden}
-.slide .nm{font-size:clamp(30px,9vw,52px);font-weight:700;letter-spacing:-.03em;line-height:1.1;text-align:center}
+.slide{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 max(24px,env(safe-area-inset-right)) 88px max(24px,env(safe-area-inset-left));overflow:hidden}
+.slide .nm{font-size:clamp(30px,9vw,52px);font-weight:700;letter-spacing:-.03em;line-height:1.1;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .slide .lb{color:#62625e;font-size:15px;margin:4px 0 0;min-height:1.2em}
 .slide .bx{display:grid;place-items:center;margin:24px 0 16px;position:relative}
 .slide svg{display:block;flex:none}
-.slide.rot .bx{margin:16px 0 12px}.slide.rot svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}.slide.rot .nm{font-size:26px}.slide.rot .lb{display:none}.slide.rot .cd{font-size:17px}
+.slide.rot .bx{margin:16px 0 12px}.slide.rot svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}.slide.rot .nm{font-size:20px;-webkit-line-clamp:1}.slide.rot .lb{display:none}.slide.rot .cd{font-size:17px}
 .slide .cd{font-size:clamp(18px,5vw,26px);color:#111;font-weight:500}
-.fnav{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;padding:0 12px}
+.fnav{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
 .fnav button{width:56px;height:56px;font-size:30px;font-weight:300;color:#444}
 .fnav button:disabled{opacity:.2}
 .dots{display:flex;gap:8px}
 .dots i{width:7px;height:7px;border-radius:50%;background:#d0d0cb}
 .dots i.on{background:#111}
-#tip{position:absolute;left:64px;right:64px;top:calc(max(6px,env(safe-area-inset-top)) + 8px);margin:0;text-align:center;font-size:13px;color:#62625e;transition:opacity .4s}
-@media (orientation:landscape) and (max-height:500px){.slide{padding:0 32px 64px}.slide .nm{font-size:26px}.slide .lb{font-size:13px}.slide .bx{margin:8px 0 6px}.slide .cd{font-size:17px}.fnav{bottom:4px}}
+#tip{position:absolute;left:72px;right:72px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 60px);margin:0;text-align:center;font-size:13px;color:#62625e;transition:opacity .4s}
+@media (orientation:landscape) and (max-height:500px){.slide{padding:0 32px 64px}.slide .nm{font-size:26px}.slide .lb{font-size:13px}.slide .bx{margin:8px 0 6px}.slide .cd{font-size:17px}.fnav{bottom:4px}#tip{bottom:auto;top:calc(max(6px,env(safe-area-inset-top)) + 14px)}}
 .err{color:#c00;font-size:14px;text-align:center;padding:12px}
 </style>
 <div id="fs" hidden role="dialog" aria-modal="true" aria-label="바코드 크게 보기">
   <div class="fbar"><button id="close" aria-label="닫기">✕</button><button id="rot" aria-pressed="false">회전</button></div>
   <div class="track" id="track"></div>
-  <p id="tip" hidden>화면 밝기를 70% 이상으로 · 안 읽히면 폰을 살짝 기울이세요</p>
+  <p id="tip" hidden>밝기를 올리면 더 잘 읽혀요</p>
   <div class="fnav"><button id="prev" aria-label="이전">‹</button><div class="dots" id="dots" aria-live="polite"></div><button id="next" aria-label="다음">›</button></div>
 </div>
 
@@ -251,20 +279,19 @@ function norm(r){
     let code=o.code,name=o.name,ref=o.ref;
     if(code==null){const it=find(String(o.id));if(!it)continue;code=it.code;name=it.name;ref=it.id}
     let id=String(o.code==null?uid():(o.id||uid()));if(oseen.has(id))id=uid();oseen.add(id);
-    on.push({id,ref:ref?String(ref):'',name:String(name||''),code:String(code),memo:String(o.memo||'')});
+    on.push({id,ref:ref?String(ref):'',name:String(name||''),code:String(code),memo:String(o.memo||''),at:+o.at||0});
   }
   return {items,on,del:(Array.isArray(r.del)?r.del.map(String):[]).slice(-300),fmt:FMTS.includes(r.fmt)?r.fmt:'CODE128',t:+r.t||0};
 }
 let S={items:[],on:[],del:[],fmt:'CODE128',t:0};
 try{const r=norm(JSON.parse(localStorage.getItem(KEY)||'null'));if(r)S=r}catch(e){}
-let pref={rot:false,tip:false};
+let pref={rot:false,tip:false,autoFs:true};
 try{Object.assign(pref,JSON.parse(localStorage.getItem(PREF)||'{}'))}catch(e){}
 const savePref=()=>{try{localStorage.setItem(PREF,JSON.stringify(pref))}catch(e){}};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 
 /* ── 저장: 이 폰에만 (오프라인 앱) ── */
 let timer=0;
-function status(){}
 function local(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('sync').textContent='저장 실패 — 목록을 백업해 두세요';$('sync').style.color='#d33'}}
 function save(later){S.t=Date.now();clearTimeout(timer);timer=0;if(later)timer=setTimeout(()=>{timer=0;local()},300);else local()}
 function flush(){if(timer){clearTimeout(timer);timer=0;local()}}
@@ -279,8 +306,11 @@ function drawBar(svg,code,avail,h){
   }catch(e){svg.outerHTML='<p class="err">이 코드는 '+esc(S.fmt)+' 형식으로 만들 수 없어요. 형식을 바꿔 보세요.</p>';return 0}
   const mods=parseFloat(svg.getAttribute('width'));
   const dpr=window.devicePixelRatio||1;
-  const k=Math.max(1,Math.floor(avail*dpr/mods));
-  const w=k*mods/dpr;
+  const fit=avail*dpr/mods;
+  const k=Math.floor(fit);
+  /* 칸 하나가 기기 픽셀 2개보다 가늘면 스캐너가 읽기 어려움: 표시해 둠 (전체화면은 회전으로 키움) */
+  svg.dataset.k=fit>=1?k:fit.toFixed(2);
+  const w=fit>=1?k*mods/dpr:avail;
   svg.setAttribute('viewBox','0 0 '+mods+' 100');
   svg.setAttribute('preserveAspectRatio','none');
   svg.setAttribute('shape-rendering','crispEdges');
@@ -294,18 +324,34 @@ function canMake(code){
 }
 
 /* ── 화면 그리기 ── */
-let focusHold=false,pending=false;
-function renderSoon(){if(focusHold)pending=true;else renderAll()}
+let focusHold=false,pending=false,sorted=null;
 const label=o=>o.memo||o.name;
-function metaHtml(o){return (o.memo&&o.name?`<span>${esc(o.name)}</span>`:'')+`<span class="cd mono">${esc(o.code)}</span>`}
+const FRESH=14*3600e3;
+const fresh=o=>Date.now()-(o.at||0)<FRESH;
+/* 칸 하나가 화면에서 1pt(약 0.15mm)보다 가늘면 스캐너가 읽기 어려움 */
+const thin=svg=>parseFloat(svg.dataset.k||9)<Math.max(2,window.devicePixelRatio||1);
+/* 새로 만든 바코드 띄우기: 같은 코드가 이미 있으면 그 카드를 맨 앞으로 */
+function showNew(list){
+  let dup=0;
+  for(const o of list.slice().reverse()){
+    o.code=enc(o.code);o.at=Date.now();
+    const old=S.on.findIndex(x=>x.code===o.code);
+    if(old>=0){const x=S.on.splice(old,1)[0];x.at=o.at;if(o.memo)x.memo=o.memo;S.on.unshift(x);dup++}
+    else S.on.unshift(o);
+  }
+  save();renderOn();renderList();
+  if(pref.autoFs!==false)openFs(0);
+  return dup;
+}
+function metaHtml(o){return (o.memo&&o.name&&o.memo!==o.name?`<span>${esc(o.name)}</span>`:'')+`<span class="cd mono">${esc(o.code)}</span>`}
 function renderOn(){
   const on=S.on;
   $('onH').textContent='띄운 바코드'+(on.length?' · '+on.length:'');
   $('clearOn').hidden=!on.length;
-  $('cards').innerHTML=on.length?on.map((o,i)=>`<div class="bc"><div class="top"><input data-memo="${esc(o.id)}" value="${esc(o.memo)}" placeholder="${esc(o.name||'이름 입력')}" aria-label="이름 입력"><button class="x" data-off="${esc(o.id)}" aria-label="내리기">×</button></div><button class="tap" data-i="${i}" aria-label="${esc(label(o)||o.code)} 바코드 크게 보기"><svg data-c="${esc(o.code)}"></svg><span class="meta">${metaHtml(o)}</span></button></div>`).join('')
+  $('cards').innerHTML=on.length?on.map((o,i)=>`<div class="bc${fresh(o)?'':' old'}"><div class="top"><input data-memo="${esc(o.id)}" value="${esc(label(o))}" placeholder="이름 없음" aria-label="이름"><span class="age"${fresh(o)?' hidden':''}>지난 근무</span><button class="x" data-off="${esc(o.id)}" aria-label="내리기">×</button></div><button class="tap" data-i="${i}" aria-label="${esc(label(o)||o.code)} 바코드 크게 보기"><svg data-c="${esc(o.code)}"></svg><span class="meta">${metaHtml(o)}</span></button><p class="warn" hidden>코드가 길어요 · 크게 보면 세로로 돌려서 보여 줘요</p></div>`).join('')
     :`<div class="empty">위에 코드를 입력하거나, 목록에서 항목을 누르세요</div>`;
   const avail=Math.max(120,$('cards').clientWidth-32);
-  $('cards').querySelectorAll('svg').forEach(s=>drawBar(s,s.dataset.c,avail,96));
+  $('cards').querySelectorAll('svg').forEach(s=>{drawBar(s,s.dataset.c,avail,96);const b=s.closest('.bc');if(b&&s.isConnected&&thin(s))b.querySelector('.warn').hidden=false});
 }
 function renderList(){
   const has=S.items.length>0;
@@ -314,9 +360,11 @@ function renderList(){
   if(!has){$('lst').innerHTML='';return}
   const q=$('q').value.trim().toLowerCase();
   const onRefs=new Set(S.on.map(o=>o.ref).filter(Boolean));
-  const l=S.items.filter(p=>!q||p.name.toLowerCase().includes(q)||p.code.toLowerCase().includes(q)).sort((a,b)=>col.compare(a.name,b.name)||col.compare(a.code,b.code));
-  $('lst').innerHTML=l.length?l.map(p=>`<li><button class="it" data-tog="${esc(p.id)}" aria-pressed="${onRefs.has(p.id)}"><b>${esc(p.name)}</b><span class="mono">${esc(p.code)}</span></button><button class="del" data-del="${esc(p.id)}" aria-label="${esc(p.name)} 삭제">삭제</button></li>`).join('')
-    :`<li class="no">찾는 항목이 없어요</li>`;
+  if(!sorted||sorted.src!==S.items||sorted.n!==S.items.length){sorted=S.items.slice().sort((a,b)=>col.compare(a.name,b.name)||col.compare(a.code,b.code));sorted.src=S.items;sorted.n=S.items.length}
+  const all=sorted.filter(p=>!q||p.name.toLowerCase().includes(q)||p.code.toLowerCase().includes(q));
+  const l=all.slice(0,150);
+  $('lst').innerHTML=(l.length?l.map(p=>`<li><button class="it" data-tog="${esc(p.id)}" aria-pressed="${onRefs.has(p.id)}"><b>${esc(p.name)}</b><span class="mono">${esc(p.code)}</span></button><button class="del" data-del="${esc(p.id)}" aria-label="${esc(p.name)} 삭제">삭제</button></li>`).join('')
+    :`<li class="no">찾는 항목이 없어요</li>`)+(all.length>l.length?`<li class="no">${all.length-l.length}개 더 있어요 · 검색해서 찾으세요</li>`:'');
 }
 function renderAll(){$('fmt').value=S.fmt;renderOn();renderList()}
 
@@ -327,20 +375,19 @@ $('mk').addEventListener('submit',e=>{
   if(many.length>1){
     for(const o of many){const c=o.code.normalize('NFKC').trim();
       if(!c||!/^[\x21-\x7E]+$/.test(c)||!canMake(c)){setCur(sel.indexOf(o));$('mMsg').textContent='"'+(c||'빈 코드')+'"는 바코드로 만들 수 없어요. 고치거나 눌러서 빼 주세요.';return}}
-    S.on.unshift(...many.map(o=>({id:uid(),ref:'',name:'',code:o.code.normalize('NFKC').trim(),memo:''})));
-    $('mMsg').textContent='';$('mCode').value='';$('mName').value='';$('mCode').blur();$('mName').blur();
-    ocrClose();save();renderAll();return;
+    $('mMsg').textContent='';$('mk').classList.remove('bad');$('mCode').value='';$('mName').value='';$('mCode').blur();$('mName').blur();
+    ocrClose();showNew(many.map(o=>({id:uid(),ref:'',name:'',code:o.code.normalize('NFKC').trim(),memo:''})));return;
   }
   const code=$('mCode').value.normalize('NFKC').trim();
   const name=$('mName').value.trim();
-  if(!code){$('mMsg').textContent='코드를 입력해 주세요.';$('mCode').focus();return}
-  if(!/^[\x21-\x7E]+$/.test(code)){$('mMsg').textContent='코드는 영문·숫자·기호만 쓸 수 있어요 (띄어쓰기·한글 불가).';return}
-  if(!canMake(code)){$('mMsg').textContent='이 코드는 '+S.fmt+' 형식으로 만들 수 없어요. 설정에서 형식을 바꿔 보세요.';return}
-  $('mMsg').textContent='';
-  S.on.unshift({id:uid(),ref:'',name:'',code,memo:name});
+  const bad=t=>{$('mMsg').textContent=t;$('mk').classList.add('bad')};
+  if(!code){bad('코드를 입력해 주세요');$('mCode').focus();return}
+  if(!/^[\x21-\x7E]+$/.test(code)){bad('영문·숫자·기호만 쓸 수 있어요 (띄어쓰기·한글 안 됨)');return}
+  if(!canMake(code)){bad('이 코드는 '+S.fmt+' 형식으로 만들 수 없어요 · 설정에서 형식을 바꿔 보세요');return}
+  $('mMsg').textContent='';$('mk').classList.remove('bad');
   $('mCode').value='';$('mName').value='';$('mCode').blur();$('mName').blur();
   ocrClose();
-  save();renderAll();
+  showNew([{id:uid(),ref:'',name:'',code,memo:name}]);
 });
 
 /* ── 사진으로 코드 읽기 (폰 안에서만 처리, 인터넷 불필요) ── */
@@ -354,28 +401,40 @@ function ocrWorker(){
   if(!ocrW)ocrW=loadScript(OCR_DIR+'tesseract.min.js').then(()=>Tesseract.createWorker('eng',1,{
     workerPath:OCR_DIR+'worker.min.js',corePath:OCR_CORE,langPath:OCR_DIR.replace(/\/$/,''),
     workerBlobURL:false,cacheMethod:'none',gzip:true,
-    logger:m=>{if(m&&m.status==='recognizing text'&&ocrBusy)ocrSt('글자 읽는 중… '+Math.round((m.progress||0)*100)+'%')}
+    errorHandler:()=>{},
+    logger:m=>{if(m&&m.status==='recognizing text'&&ocrBusy){const p=Math.round((m.progress||0)*100);if(p>0){ocrSt('글자 읽는 중 '+p+'%');ocrProg(p)}}}
   })).then(async w=>{await w.setParameters({tessedit_pageseg_mode:'11',user_defined_dpi:'300'});return w})
     .catch(e=>{ocrW=null;throw e});
   return ocrW;
 }
-function ocrRelease(){clearTimeout(ocrIdle);ocrIdle=setTimeout(()=>{const p=ocrW;ocrW=null;p&&p.then(w=>w.terminate()).catch(()=>{})},90000)}
+/* 쓰지 않는 글자 읽기 도구는 20초 뒤 정리 (메모리 반납). 멈췄거나 취소하면 바로 버림 */
+function ocrDrop(){clearTimeout(ocrIdle);const p=ocrW;ocrW=null;p&&p.then(w=>w.terminate()).catch(()=>{})}
+function ocrRelease(){clearTimeout(ocrIdle);ocrIdle=setTimeout(ocrDrop,20000)}
+function ocrProg(p){const b=$('ocrBar');b.hidden=p==null;b.classList.toggle('wait',p===0);b.firstChild.style.width=p>0?p+'%':''}
 let ocrBusy=false;
 const ocrSt=t=>{$('ocrSt').textContent=t};
-function ocrClose(){sel=[];ocrCur=-1;$('mGo').textContent='만들기';ocrRun++;ocrBusy=false;$('ocr').hidden=true;$('ocrChips').innerHTML='';$('fix').hidden=true;$('pick').hidden=true;fixAt=-1;$('ocrImg').hidden=true;if(ocrUrl){URL.revokeObjectURL(ocrUrl);ocrUrl=''}}
+function ocrClose(){if(ocrBusy)ocrDrop();sel=[];ocrCur=-1;$('mGo').textContent='만들기';$('ocrGo').hidden=true;ocrProg(null);ocrRun++;ocrBusy=false;$('ocr').hidden=true;$('ocrChips').innerHTML='';$('fix').hidden=true;$('pick').hidden=true;fixAt=-1;$('ocrImg').hidden=true;if(ocrUrl){URL.revokeObjectURL(ocrUrl);ocrUrl=''}}
 function ocrHint(t){$('ocrHint').textContent=t||'';$('ocrHint').hidden=!t}
-function shoot(pick){camBusy=true;ocrWorker().catch(()=>{});const i=$(pick?'picIn':'camIn');i.value='';i.click()}
+function shoot(pick){camBusy=true;ocrWorker().catch(()=>{});ocrRelease();const i=$(pick?'picIn':'camIn');i.value='';i.click()}
 $('camBtn').onclick=()=>shoot(false);
 $('ocrAgain').onclick=()=>shoot(false);
 $('ocrPick').onclick=()=>shoot(true);
 $('ocrX').onclick=ocrClose;
+$('ocrGo').onclick=()=>$('mk').requestSubmit();
 $('camIn').onchange=$('picIn').onchange=e=>{camBusy=false;const f=e.target.files&&e.target.files[0];if(f)readPhoto(f)};
 
-/* 사진을 알맞은 크기의 흑백 그림으로 */
+/* 사진을 알맞은 크기로 줄여 JPEG로 (PNG 변환보다 훨씬 빠르고 메모리도 적음) */
+async function toJpeg(file){
+  const c=await toCanvas(file);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));
+  c.width=c.height=0;
+  if(!b)throw new Error('jpeg');
+  return b;
+}
 async function toCanvas(file){
-  let src,w,h;
-  try{src=await createImageBitmap(file);w=src.width;h=src.height}
-  catch(e){src=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=ocrUrl});w=src.naturalWidth;h=src.naturalHeight}
+  let src,w,h,url='';
+  try{src=await createImageBitmap(file,{imageOrientation:'from-image'});w=src.width;h=src.height}
+  catch(e){url=URL.createObjectURL(file);try{src=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url});w=src.naturalWidth;h=src.naturalHeight}finally{URL.revokeObjectURL(url)}}
   const long=Math.max(w,h),short=Math.min(w,h);
   let k=Math.min(1,2400/long);if(short*k<700)k=Math.min(2.5,700/short);
   const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
@@ -386,7 +445,8 @@ async function toCanvas(file){
 }
 /* 읽은 글자에서 코드처럼 보이는 것만 고르기 */
 const trimTok=s=>s.normalize('NFKC').replace(/[¢©§]/g,c=>({'¢':'c','©':'C','§':'S'}[c])).replace(/^[\s.,:;'"`()\[\]{}<>|_\-]+|[\s.,:;'"`()\[\]{}<>|_\-]+$/g,'');
-const codeLike=s=>s.length>=4&&s.length<=40&&/^[\x21-\x7E]+$/.test(s)&&/[0-9]/.test(s)&&!/^\d{1,2}:\d{2}(:\d{2})?$/.test(s);
+const DATE=/\d{4}[-./]\d{1,2}[-./]\d{1,2}|\d{1,2}[-./]\d{1,2}[-./]\d{2,4}/;
+const codeLike=s=>s.length>=4&&s.length<=40&&/^[\x21-\x7E]+$/.test(s)&&/[0-9]/.test(s)&&!/^\d{1,2}:\d{2}(:\d{2})?$/.test(s)&&!DATE.test(s);
 /* 영문+숫자가 섞인 것을 앞에, 전화번호·날짜처럼 숫자와 기호뿐인 것은 뒤로 */
 const kind=s=>(/[A-Za-z]/.test(s)?10:0)-(/^[\d\-./:]+$/.test(s)&&/[\-./:]/.test(s)?10:0);
 /* 대문자 코드 안에 섞인 c·o·s·x 같은 소문자는 모양이 같아 잘못 읽은 경우가 많음 → 대문자로 바꾼 것도 후보에 */
@@ -397,14 +457,17 @@ function candidates(data){
   const add=(s,conf,bonus)=>{s=trimTok(s||'');if(!codeLike(s))return;const sc=(conf||0)+bonus+Math.min(s.length,12)+kind(s);const u=upFix(s);if(u){put(u,sc+1);put(s,sc-5)}else put(s,sc)};
   const lines=[];
   for(const b of (data.blocks||[]))for(const p of (b.paragraphs||[]))for(const l of (p.lines||[]))lines.push(l);
+  /* 크게 찍힌 글자일수록 앞으로 */
+  const hgt=w=>w&&w.bbox?Math.max(0,w.bbox.y1-w.bbox.y0):0;
+  let maxH=1;for(const l of lines)for(const w of (l.words||[]))maxH=Math.max(maxH,hgt(w));
   for(const l of lines){
     const ws=(l.words||[]).filter(w=>w&&w.text);
-    for(const w of ws)add(w.text,w.confidence,0);
+    for(const w of ws)add(w.text,w.confidence,hgt(w)/maxH*20);
     /* "AB 12345"처럼 띄어 쓴 코드: 조각마다 숫자가 있거나 1~2글자일 때만 붙여 봄 */
     if(ws.length>1&&ws.length<=3&&ws.every(w=>/[0-9]/.test(w.text)||w.text.trim().length<=2)){const joined=ws.map(w=>trimTok(w.text)).join('');const conf=ws.reduce((a,w)=>a+(w.confidence||0),0)/ws.length;add(joined,conf,-15)}
   }
   if(!lines.length)for(const t of String(data.text||'').split(/\s+/))add(t,50,0);
-  return [...out.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8).map(e=>e[0]);
+  return [...out.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5).map(e=>e[0]);
 }
 /* 읽은 코드 고르기: 여러 개 고를 수 있음. 파란 테두리 = 지금 코드 칸에서 고치는 코드 */
 let sel=[],ocrCur=-1;
@@ -412,28 +475,30 @@ function renderChips(){
   $('ocrChips').innerHTML=sel.map((o,i)=>`<button type="button" class="mono${i===ocrCur?' cur':''}" data-i="${i}" aria-pressed="${o.on}">${o.on?'✓ ':''}${esc(o.code||'(빈 코드)')}</button>`).join('');
   const n=sel.filter(o=>o.on).length;
   $('mGo').textContent=(!$('ocr').hidden&&n>1)?n+'개 만들기':'만들기';
+  $('ocrGo').hidden=$('ocr').hidden||!n;$('ocrGo').textContent=n>1?n+'개 만들기':'이 코드로 만들기';
 }
 function setCur(i){
   ocrCur=i;$('mCode').value=i>=0?sel[i].code:'';changed.clear();fixAt=-1;$('mMsg').textContent='';
   renderChips();renderFix();
   const n=sel.filter(o=>o.on).length;
-  if(sel.length>1)ocrHint(n>1?n+'개를 골랐어요. 파란 테두리 코드가 코드 칸에 있어요. 다른 코드를 고치려면 그 코드를 누르세요. 다 맞으면 \''+n+'개 만들기\'를 누르세요.':'맞는 코드를 누르세요. 여러 개를 누르면 한 번에 만들 수 있어요. 고른 코드를 한 번 더 누르면 빠져요.');
-  else ocrHint('코드 칸에 넣었어요. 사진과 한 글자씩 맞는지 보고 만들기를 누르세요. 0과 O, 1과 I·l, 5와 S, 8과 B를 특히 확인하세요.');
+  if(sel.length>1)ocrHint(n>1?'테두리 친 코드를 고치는 중이에요. 다른 코드를 고치려면 그 코드를 누르세요.':'맞는 코드를 누르세요 (여러 개 가능, 다시 누르면 빠짐)');
+  else ocrHint('사진과 맞는지 보세요 · 0/O, 1/I, 5/S, 8/B를 특히 확인');
 }
 async function readPhoto(file){
   const run=++ocrRun;ocrBusy=true;
-  if(ocrUrl)URL.revokeObjectURL(ocrUrl);ocrUrl=URL.createObjectURL(file);
-  $('ocr').hidden=false;$('ocrChips').innerHTML='';ocrHint('');$('fix').hidden=true;fixAt=-1;
-  $('ocrImg').src=ocrUrl;$('ocrImg').hidden=false;
-  ocrSt('사진 준비 중…');
+  if(ocrUrl){URL.revokeObjectURL(ocrUrl);ocrUrl=''}
+  $('ocr').hidden=false;$('ocrChips').innerHTML='';ocrHint('');$('fix').hidden=true;fixAt=-1;$('ocrGo').hidden=true;$('ocrImg').hidden=true;
+  ocrSt('사진 준비 중…');ocrProg(0);
+  $('ocr').scrollIntoView({behavior:'smooth',block:'nearest'});
   try{
-    const canvas=await toCanvas(file);
+    const jpg=await toJpeg(file);
     if(run!==ocrRun)return;
-    ocrSt('글자 읽는 도구 준비 중…');
-    const w=await Promise.race([ocrWorker(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),90000))]);
+    ocrUrl=URL.createObjectURL(jpg);$('ocrImg').src=ocrUrl;$('ocrImg').hidden=false;
+    ocrSt(ocrW?'글자 읽는 중…':'읽을 준비 중… (처음엔 몇 초 걸려요)');
+    const w=await Promise.race([ocrWorker(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),30000))]);
     if(run!==ocrRun)return;
     ocrSt('글자 읽는 중…');
-    const {data}=await w.recognize(canvas,{},{text:true,blocks:true});
+    const {data}=await w.recognize(jpg,{},{text:true,blocks:true});
     if(run!==ocrRun)return;
     const list=candidates(data);
     if(!list.length){
@@ -447,11 +512,11 @@ async function readPhoto(file){
     }
   }catch(e){
     if(run!==ocrRun)return;
+    ocrDrop();
     ocrSt('글자를 읽지 못했어요');
     ocrHint(navigator.onLine?'잠시 뒤 다시 찍어 보세요. 코드 칸을 길게 누르고 \'텍스트 스캔\'을 눌러 읽을 수도 있어요.':'글자 읽는 도구가 아직 폰에 저장되지 않았어요. 인터넷이 될 때 앱을 한 번 열어 두면 그다음부터는 인터넷 없이도 돼요. 지금은 코드 칸을 길게 누르고 \'텍스트 스캔\'을 써 보세요.');
   }finally{
-    if(run===ocrRun)ocrBusy=false;
-    ocrRelease();
+    if(run===ocrRun){ocrBusy=false;ocrProg(null);ocrRelease()}
   }
 }
 $('ocrChips').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,o=sel[i];if(!o)return;
@@ -501,17 +566,16 @@ $('multiGo').onclick=()=>{
   const good=[],bad=[];
   for(let line of $('multi').value.split(/\r?\n/)){
     line=line.normalize('NFKC').trim();if(!line)continue;
-    const m=line.match(/^(?:(.*?)[\s,\t]+)?(\S+)$/);
-    const code=m?m[2]:'',name=m&&m[1]?m[1].replace(/[\s,]+$/,'').trim():'';
+    /* 한글 등 영문 밖의 글자가 있으면 그 앞부분은 이름, 아니면 줄 전체가 코드 ("F 8632329" → F8632329) */
+    const m=/[^\x00-\x7F]/.test(line)?line.match(/^(.*[^\x00-\x7F][^\s,]*)[\s,]+(\S+)$/):null;
+    const code=m?m[2]:line.replace(/\s+/g,''),name=m?m[1].trim():'';
     if(code&&/^[\x21-\x7E]+$/.test(code)&&canMake(code))good.push({id:uid(),ref:'',name:'',code,memo:name});else bad.push(line);
   }
   if(!good.length){$('multiMsg').textContent=bad.length?'만들 수 있는 코드가 없어요. 코드는 영문·숫자·기호만 쓸 수 있어요.':'코드를 한 줄에 하나씩 적어 주세요.';return}
-  S.on.unshift(...good);
   $('multi').value=bad.join('\n');$('multi').blur();
   $('multiMsg').textContent=good.length+'개 띄웠어요'+(bad.length?'\n만들 수 없는 '+bad.length+'줄은 입력칸에 남겨 두었어요.':'');
   if(!bad.length)$('multiBox').open=false;
-  save();renderAll();
-  $('onSec').scrollIntoView({behavior:'smooth',block:'start'});
+  showNew(good);
 };
 
 /* ── 목록 읽기 ── */
@@ -546,28 +610,30 @@ $('add').onclick=()=>{
 $('lst').onclick=e=>{
   const t=e.target.closest('[data-tog]'),d=e.target.closest('[data-del]');
   if(t){const id=t.dataset.tog,p=byId(id);if(!p)return;const was=S.on.some(o=>o.ref===id);
-    if(was)S.on=S.on.filter(o=>o.ref!==id);else S.on.push({id:uid(),ref:id,name:p.name,code:p.code,memo:''});
-    save();renderAll();if(!was)$('onSec').scrollIntoView({behavior:'smooth',block:'start'});return}
-  if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='정말?';return}
+    if(was){S.on=S.on.filter(o=>o.ref!==id);save();renderOn();renderList()}
+    else showNew([{id:uid(),ref:id,name:p.name,code:p.code,memo:''}]);
+    return}
+  if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='정말?';setTimeout(()=>{if(d.isConnected){d.dataset.sure='';d.textContent='삭제'}},3000);return}
     const id=d.dataset.del;S.items=S.items.filter(x=>x.id!==id);S.del.push(id);S.del=S.del.slice(-300);save();renderAll()}
 };
 $('editBtn').onclick=()=>{const on=$('lst').classList.toggle('edit');$('editBtn').textContent=on?'완료':'편집'};
-$('cards').oninput=e=>{const id=e.target.dataset.memo;if(!id)return;const o=S.on.find(x=>x.id===id);if(o){o.memo=e.target.value;save(true)}};
+$('cards').oninput=e=>{const id=e.target.dataset.memo;if(!id)return;const o=S.on.find(x=>x.id===id);if(o){o.memo=e.target.value.trim()?e.target.value:'';save(true)}};
 $('cards').addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')focusHold=true});
 $('cards').addEventListener('focusout',e=>{if(e.target.tagName!=='INPUT')return;focusHold=false;flush();
   setTimeout(()=>{if(pending&&!focusHold){pending=false;renderAll()}else{const b=e.target.closest('.bc'),o=S.on.find(x=>x.id===e.target.dataset.memo);const m=b&&b.querySelector('.meta');if(m&&o)m.innerHTML=metaHtml(o)}},0)});
 $('cards').onclick=e=>{
-  const off=e.target.closest('[data-off]');if(off){S.on=S.on.filter(o=>o.id!==off.dataset.off);save();renderAll();return}
+  const off=e.target.closest('[data-off]');if(off){S.on=S.on.filter(o=>o.id!==off.dataset.off);save();renderOn();renderList();return}
   const tp=e.target.closest('.tap');if(tp)openFs(+tp.dataset.i);
 };
-$('q').oninput=renderList;
+let qT=0;$('q').oninput=()=>{cancelAnimationFrame(qT);qT=requestAnimationFrame(renderList)};
 $('clearOn').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 모두 내림';setTimeout(()=>{b.dataset.sure='';b.textContent='모두 내리기'},3000);return}
-  b.dataset.sure='';b.textContent='모두 내리기';S.on=[];save();renderAll()};
+  b.dataset.sure='';b.textContent='모두 내리기';S.on=[];save();renderOn();renderList()};
+$('autoFs').checked=pref.autoFs!==false;$('autoFs').onchange=e=>{pref.autoFs=e.target.checked;savePref()};
 $('fmt').onchange=()=>{S.fmt=FMTS.includes($('fmt').value)?$('fmt').value:'CODE128';save();renderAll()};
 $('copy').onclick=async()=>{const t=S.items.map(p=>p.name+' '+p.code).join('\n');
   if(!t){$('msg2').textContent='목록이 비어 있어요.';return}
   try{await navigator.clipboard.writeText(t);$('msg2').textContent='복사했어요. 메모 앱에 붙여 두면 백업이 됩니다.'}catch(e){$('paste').value=t;$('addBox').open=true;$('msg2').textContent='위 붙여넣기 칸에 목록을 넣어 두었어요. 길게 눌러 복사하세요.'}};
-$('wipe').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 목록 전체 삭제';return}
+$('wipe').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 목록 전체 삭제';setTimeout(()=>{b.dataset.sure='';b.textContent='목록 전체 삭제'},3000);return}
   S.del=[...S.del,...S.items.map(p=>p.id)].slice(-300);S.items=[];save();b.dataset.sure='';b.textContent='목록 전체 삭제';$('msg2').textContent='목록을 모두 지웠어요';renderAll()};
 
 /* ── 전체화면 ── */
@@ -579,8 +645,10 @@ async function lock(){
 function unlock(){try{wake&&wake.release()}catch(e){}wake=null}
 const track=$('track');
 const cur=()=>Math.round(track.scrollLeft/Math.max(1,track.clientWidth));
+let lastNav='';
 function nav(){
   const n=track.children.length,i=cur();
+  if(lastNav===i+'/'+n)return;lastNav=i+'/'+n;
   $('dots').innerHTML=n>1?Array.from({length:n},(_,k)=>`<i class="${k===i?'on':''}"></i>`).join(''):'';
   $('dots').setAttribute('aria-label',(i+1)+' / '+n);
   $('prev').disabled=i<=0;$('next').disabled=i>=n-1;
@@ -591,16 +659,20 @@ function layoutFs(){
   const rot=pref.rot&&!land;
   $('rot').hidden=land;$('rot').setAttribute('aria-pressed',rot);
   track.querySelectorAll('.slide').forEach(sl=>{
-    sl.classList.toggle('rot',rot);
     const svg=sl.querySelector('svg');if(!svg)return;
     const bx=sl.querySelector('.bx');
-    if(rot){
-      const len=Math.max(160,H-230),th=Math.min(W-120,200);
+    const cs=getComputedStyle(sl),avail=W-Math.max(48,parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight));
+    let r=rot;
+    /* 세로 화면에서 칸이 너무 가늘면(긴 코드) 이 바코드만 돌려서 크게 */
+    if(!r&&!land){drawBar(svg,svg.dataset.c,avail,10);if(thin(svg))r=true}
+    sl.classList.toggle('rot',r);
+    if(r){
+      const len=Math.max(160,H-170),th=Math.min(W-120,200);
       const w=drawBar(svg,svg.dataset.c,len,th);
       bx.style.width=th+'px';bx.style.height=w+'px';svg.style.transform='translate(-50%,-50%) rotate(90deg)';
     }else{
       const h=land?Math.max(90,Math.min(H*0.42,220)):Math.min(H*0.32,240);
-      drawBar(svg,svg.dataset.c,W-48,h);
+      drawBar(svg,svg.dataset.c,avail,h);
       bx.style.width='';bx.style.height='';
     }
   });
@@ -608,14 +680,14 @@ function layoutFs(){
 function openFs(i){
   const on=S.on;if(!on.length)return;
   lastFocus=document.activeElement;
-  track.innerHTML=on.map(o=>`<div class="slide"><div class="nm">${esc(label(o)||' ')}</div><div class="lb">${o.memo&&o.name?esc(o.name):''}</div><div class="bx"><svg data-c="${esc(o.code)}"></svg></div><div class="cd mono">${esc(o.code)}</div></div>`).join('');
-  $('fs').hidden=false;fsOpen=true;
+  track.innerHTML=on.map(o=>`<div class="slide"><div class="nm">${esc(label(o)||' ')}</div><div class="lb">${o.memo&&o.name&&o.memo!==o.name?esc(o.name):''}</div><div class="bx"><svg data-c="${esc(o.code)}"></svg></div><div class="cd mono">${esc(o.code)}</div></div>`).join('');
+  $('fs').hidden=false;fsOpen=true;lastNav='';
   layoutFs();
   requestAnimationFrame(()=>{track.scrollTo({left:i*track.clientWidth,behavior:'instant'});nav()});
   try{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}
   lock();
   try{history.pushState({bcfs:1},'');useHist=true}catch(e){useHist=false}
-  $('close').focus();
+  try{$('close').focus({preventScroll:true,focusVisible:false})}catch(e){}
   if(!pref.tip){pref.tip=true;savePref();$('tip').hidden=false;$('tip').style.opacity=1;clearTimeout(tipT);tipT=setTimeout(()=>{$('tip').style.opacity=0;setTimeout(()=>$('tip').hidden=true,500)},4000)}
 }
 function hideFs(){
@@ -640,20 +712,40 @@ addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{
 },120)});
 /* 앱을 열면 띄워 둔 바코드를 바로 전체화면으로 (1분 넘게 다른 앱에 있다 돌아올 때도) */
 let hiddenAt=0;
-function autoOpen(){if(!fsOpen&&S.on.length&&!document.activeElement.matches('input,textarea'))openFs(0)}
+/* 지난 근무 때 만든 바코드(14시간 넘음)는 자동으로 열지 않음 · 입력하던 중이면 열지 않음 */
+let wasTyping=false;
+const typing=()=>document.activeElement.matches('input,textarea')||!!$('mCode').value||!!$('multi').value.trim()||!$('ocr').hidden;
+function autoOpen(){if(fsOpen||typing())return;const i=S.on.findIndex(fresh);if(i>=0)openFs(i)}
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){flush();hiddenAt=Date.now()}
-  else{lock();if(camBusy){setTimeout(()=>{camBusy=false},1500)}else if(hiddenAt&&Date.now()-hiddenAt>60000&&!ocrBusy&&$('ocr').hidden)autoOpen()}
+  if(document.hidden){flush();hiddenAt=Date.now();wasTyping=typing()}
+  else{lock();renderOn();if(camBusy){setTimeout(()=>{camBusy=false},1500)}else if(hiddenAt&&Date.now()-hiddenAt>60000&&!ocrBusy&&!wasTyping)autoOpen()}
 });
 addEventListener('pagehide',flush);
 
-renderAll();lastW=$('cards').clientWidth;
-requestAnimationFrame(autoOpen);
-if('serviceWorker' in navigator)addEventListener('load',()=>{
-  navigator.serviceWorker.register('sw.js').catch(()=>{});
-  /* 사진 읽기 도구를 인터넷이 될 때 미리 폰에 저장해 둠 (오프라인용) */
-  navigator.serviceWorker.ready.then(r=>{if(r.active)r.active.postMessage({warmOcr:OCR_CORE.slice(OCR_DIR.length)})}).catch(()=>{});
-});
+try{if(history.state&&history.state.bcfs)history.replaceState(null,'')}catch(e){}
+/* 시작: 바코드를 먼저 띄우고, 나머지 화면은 그 뒤에 */
+if(S.on.some(fresh)){autoOpen();setTimeout(()=>{renderAll();lastW=$('cards').clientWidth},0)}
+else{renderAll();lastW=$('cards').clientWidth}
+/* 오프라인 준비 상태 · 새 버전 알림 */
+function syncText(t){$('sync').textContent=t}
+if('serviceWorker' in navigator){
+  const sw=navigator.serviceWorker;
+  let hadCtl=!!sw.controller;
+  syncText(hadCtl?'이 폰에만 저장':'오프라인 준비 중…');
+  sw.addEventListener('message',e=>{const d=e.data||{};
+    if(d.ocrWarm!=null){
+      if(d.done)syncText('오프라인 준비 완료');
+      else if(d.failed)syncText(navigator.onLine?'사진 읽기 준비 실패 · 다시 열면 이어서':'사진 읽기는 인터넷 연결 후 준비');
+      else syncText('사진 읽기 준비 중 '+Math.round(d.ocrWarm/d.of*100)+'% · 앱을 켜 두세요');
+    }});
+  sw.addEventListener('controllerchange',()=>{if(hadCtl)$('upd').hidden=false;hadCtl=true});
+  $('updGo').onclick=()=>location.reload();
+  addEventListener('load',()=>{
+    sw.register('sw.js').catch(()=>{});
+    /* 사진 읽기 도구를 인터넷이 될 때 미리 폰에 저장해 둠 (오프라인용) */
+    sw.ready.then(r=>{if(r.active)r.active.postMessage({warmOcr:OCR_CORE.slice(OCR_DIR.length)})}).catch(()=>{});
+  });
+}
 }
 </script>
 </body>
