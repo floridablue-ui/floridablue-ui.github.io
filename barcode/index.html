@@ -49,41 +49,9 @@ h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
 .hd button,details summary{font-size:14px!important;font-weight:500!important}
 .mk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;background:var(--card);border-radius:16px;padding:8px;box-shadow:var(--sh)}
 .mk input{min-height:50px;border:0;border-radius:10px;background:transparent;padding:6px 10px}
-.mk #mCode{font-size:22px;font-weight:600}
+.mk #mCode{grid-column:1/-1;font-size:22px;font-weight:600}
 .mk #mCode::placeholder{font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;font-size:18px;font-weight:500;letter-spacing:0}
 .mk.bad{box-shadow:inset 0 0 0 1.5px #d33}
-.mk .cam{width:56px;min-height:50px;justify-self:end;padding:0;display:grid;place-items:center;color:var(--ink);background:light-dark(#f0f0ec,#232326);border-radius:12px}
-.mk .cam svg{width:24px;height:24px}
-#ocr{margin-top:8px;background:var(--card);border-radius:16px;padding:10px 12px 12px;box-shadow:var(--sh)}
-#ocr[hidden]{display:none}
-#ocr .ohd{display:flex;align-items:center;gap:8px}
-#ocr .ost{flex:1;font-size:14px;font-weight:500;color:var(--ink)}
-#ocr .ohd button{min-height:44px;font-size:24px;font-weight:300;width:44px}
-#ocrBar{height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin:2px 0 4px}
-#ocrBar[hidden]{display:none}
-#ocrBar i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
-#ocrBar.wait i{width:30%;animation:slide 1.2s ease-in-out infinite}
-@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
-#ocrGo{width:100%;margin-top:12px}
-#ocrPh{margin:8px 0 0;text-align:center}
-#ocrPh[hidden]{display:none}
-.phw{position:relative;display:inline-block;max-width:100%;vertical-align:top;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden;border-radius:10px}
-#ocrPh.big .phw{display:block}
-#ocrPh.big #ocrImg{width:100%;max-height:none}
-#ocrZoom{position:absolute;right:6px;top:6px;z-index:3;min-height:32px;padding:0 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-weight:600}
-#ocrTip{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:3;margin:0;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;font-size:13px;white-space:nowrap;pointer-events:none}
-#ocrTip,#ocrTip[hidden]{display:none}
-#ocrImg{display:block;max-width:100%;max-height:min(52vh,420px);-webkit-touch-callout:none;pointer-events:none}
-#ocrBoxes{position:absolute;inset:0;cursor:crosshair}
-/* 네모는 표시만; 어느 코드를 눌렀는지는 누른 자리에서 가장 가까운 네모로 계산 */
-#ocrBoxes button{position:absolute;min-height:0;padding:0;border:0;border-radius:4px;background:transparent;outline:1.5px dashed #fff;outline-offset:0;box-shadow:0 0 0 1px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.6);pointer-events:none}
-#ocrBoxes button[aria-pressed=true]{outline:0;background:transparent;box-shadow:0 0 0 3px #fff,0 0 0 5px #111}
-#ocrBoxes button i{position:absolute;left:calc(100% + 8px);top:50%;margin-top:-9px;width:18px;height:18px;border-radius:50%;background:#111;color:#fff;font:700 11px/18px -apple-system,sans-serif;font-style:normal;box-shadow:0 0 0 2px #fff}
-#ocrBoxes button.edge i{left:auto;right:calc(100% + 8px)}
-#ocrBoxes .tapd{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:3px solid #fff;border-top-color:transparent;box-shadow:0 0 0 1px rgba(0,0,0,.5);animation:spin .8s linear infinite;pointer-events:none}
-@keyframes spin{to{transform:rotate(360deg)}}
-#ocrBoxes .bub{position:absolute;transform:translate(-50%,-100%);margin-top:-20px;padding:4px 10px;border-radius:8px;background:#fff;color:#111;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:none}
-#ocrNone{color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chips:empty{display:none}
 .chips .x{margin-inline-start:8px;opacity:.7;font-weight:400}
@@ -92,37 +60,15 @@ h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
 .chips button.cur{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
 #multiBox{margin-top:6px}
 #multiGo{width:100%}
-#ocr .hint{margin-top:10px}
-#ocr .row{margin-top:8px;gap:8px}
-#fix{margin-top:12px;padding-top:10px;box-shadow:inset 0 1px var(--line)}
-#fix[hidden],#pick[hidden]{display:none}
-#fix .fl{font-size:13px;color:var(--mute);margin:0 2px 8px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(34px,1fr));gap:6px}
-.tiles button{min-width:0;min-height:46px;padding:0 4px;border-radius:8px;background:light-dark(#f0f0ec,#232326);color:var(--ink);font-size:22px;font-weight:600}
-.tiles button[aria-pressed=true]{background:var(--ac);color:var(--acink)}
-.tiles button.ch{box-shadow:inset 0 -3px var(--ink);opacity:.75}
-#pick{margin-top:10px;background:light-dark(#f6f6f3,#1f1f22);border-radius:12px;padding:10px}
-#pick .pl{font-size:13px;color:var(--mute);margin:0 2px 8px}
-#pick .opts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-#pick .opts button{min-width:48px;min-height:48px;padding:0 10px;border-radius:10px;background:var(--card);color:var(--ink);font-size:22px;font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}
-#pick .opts button.del{font-size:14px;color:#d33}
-#pick input{width:84px;min-height:48px;border:0;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:0 10px;font-size:20px;text-align:center}
-#ocr .row button{font-size:14px}
 .mk #mName{font-size:16px;box-shadow:inset 0 1px var(--line);border-radius:0}
 .mk input:focus{outline:0;background:light-dark(#f4f4f1,#202023)}
 .mk .pri{min-height:50px;align-self:end}
 #mMsg{font-size:13px;color:#d33;margin:6px 4px 0;min-height:0}
 #mMsg:empty{display:none}
-#scan{margin-top:8px;background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:var(--sh)}
-#scan[hidden]{display:none}
-#scan .st{margin:0;font-size:15px;font-weight:600;color:var(--ink);line-height:1.45}
-#scan .st b{display:inline-block;padding:0 7px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:600}
-#scan .sh{margin:4px 0 0;font-size:13px;color:var(--mute)}
-#scan .row{display:flex;gap:8px;margin-top:10px}
-#scan .row button{flex:1;min-height:46px;border-radius:12px;background:light-dark(#f0f0ec,#232326);color:var(--ink);font-size:15px}
-#scanChips{margin-top:10px}
 #look{margin:6px 4px 0;font-size:13px;color:light-dark(#9a5a00,#f0b45a)}
 #look[hidden]{display:none}
+#pickC{margin:8px 0 0}
+#pickC[hidden]{display:none}
 #look b{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:15px}
 </style>
 <main class="wrap">
@@ -130,35 +76,12 @@ h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
   <p id="upd" hidden><span>새 버전이 있어요</span><button type="button" id="updGo">다시 열기</button></p>
   <form class="mk" id="mk" autocomplete="off">
     <input id="mCode" class="mono" placeholder="코드 입력" aria-label="바코드로 만들 코드" autocapitalize="characters" spellcheck="false" autocorrect="off" enterkeyhint="go" maxlength="200">
-    <button type="button" class="cam" id="camBtn" aria-label="카메라로 코드 읽기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg></button>
     <input id="mName" placeholder="바코드 이름 (선택)" aria-label="바코드 이름">
     <button class="pri" id="mGo">만들기</button>
   </form>
   <p id="mMsg" aria-live="polite"></p>
   <p id="look" hidden></p>
-  <div id="scan" hidden aria-live="polite">
-    <p class="st">코드 칸을 한 번 더 누르고 <b>텍스트 스캔</b>을 고르세요</p>
-    <p class="sh">iPhone 카메라가 뜨면 모니터의 코드에 맞추고 '입력'을 누르세요. 주변 글자가 같이 들어와도 코드만 골라 드려요.</p>
-    <div id="scanChips" class="chips"></div>
-    <div class="row"><button type="button" id="pasteBtn">붙여넣기</button><button type="button" id="photoBtn">사진으로 읽기</button></div>
-  </div>
-  <div id="ocr" hidden aria-live="polite">
-    <div class="ohd"><span id="ocrSt" class="ost"></span><button type="button" id="ocrX" aria-label="사진 읽기 닫기">×</button></div>
-    <div id="ocrBar" hidden><i></i></div>
-    <div id="ocrPh" hidden><div class="phw"><img id="ocrImg" alt="찍은 사진"><div id="ocrBoxes" role="group" aria-label="사진 속 코드: 눌러서 고르기"></div><button type="button" id="ocrZoom">크게</button><p id="ocrTip" hidden>코드를 눌러 고르기 · 다시 누르면 취소</p></div></div>
-    <div id="ocrChips" class="chips"></div>
-    <div id="fix" hidden>
-      <p class="fl" id="fixL">틀린 글자를 눌러 바꾸세요</p>
-      <div id="tiles" class="tiles" role="group" aria-label="코드 글자"></div>
-      <div id="pick" hidden>
-        <p id="pickL" class="pl"></p>
-        <div id="pickO" class="opts"></div>
-      </div>
-    </div>
-    <p id="ocrHint" class="hint" hidden></p>
-    <div class="row"><button type="button" id="ocrAgain">다시 찍기</button><button type="button" id="ocrPick">앨범에서 고르기</button><button type="button" id="ocrNone" hidden>선택 모두 취소</button></div>
-    <button type="button" id="ocrGo" class="pri" hidden>이 코드로 만들기</button>
-  </div>
+  <div id="pickC" class="chips" hidden></div>
   <details id="multiBox">
     <summary>여러 개 한 번에 입력</summary>
     <textarea id="multi" class="mono" placeholder="한 줄에 하나씩&#10;F8632329&#10;홍길동 AB12345" autocapitalize="none" autocorrect="off" spellcheck="false"></textarea>
@@ -166,8 +89,6 @@ h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
     <div class="row"><button type="button" id="multiGo" class="pri">모두 띄우기</button></div>
     <p id="multiMsg" class="msg" aria-live="polite"></p>
   </details>
-  <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
-  <input type="file" id="picIn" accept="image/*" hidden>
 </section>
 
 <style>
@@ -500,13 +421,7 @@ function renderAll(){$('fmt').value=S.fmt;relink();renderOn();renderList();rende
 /* ── 직접 입력 ── */
 $('mk').addEventListener('submit',e=>{
   e.preventDefault();
-  const many=!$('ocr').hidden?sel.filter(o=>o.on):[];
-  if(many.length>1){
-    for(const o of many){const c=o.code.normalize('NFKC').trim();
-      if(!c||!/^[\x21-\x7E]+$/.test(c)||!canMake(c)){setCur(sel.indexOf(o));$('mMsg').textContent='"'+(c||'빈 코드')+'"는 바코드로 만들 수 없어요. 고치거나 눌러서 빼 주세요.';return}}
-    $('mMsg').textContent='';$('mk').classList.remove('bad');$('mCode').value='';$('mName').value='';$('mCode').blur();$('mName').blur();
-    ocrClose();showNew(many.map(o=>({id:uid(),ref:'',name:'',code:o.code.normalize('NFKC').trim(),memo:''})));return;
-  }
+
   const code=$('mCode').value.normalize('NFKC').trim();
   const name=$('mName').value.trim();
   const bad=t=>{$('mMsg').textContent=t;$('mk').classList.add('bad')};
@@ -515,309 +430,39 @@ $('mk').addEventListener('submit',e=>{
   if(!canMake(code)){bad('이 코드는 '+S.fmt+' 형식으로 만들 수 없어요 · 설정에서 형식을 바꿔 보세요');return}
   $('mMsg').textContent='';$('mk').classList.remove('bad');
   $('mCode').value='';$('mName').value='';$('mCode').blur();$('mName').blur();
-  ocrClose();scanClose();renderLook();
+  chipsClose();renderLook();
   showNew([{id:uid(),ref:'',name:'',code,memo:name}]);
 });
 
-/* ── 사진으로 코드 읽기 (폰 안에서만 처리, 인터넷 불필요) ── */
-const OCR_DIR='ocr/';
-const SIMD=(()=>{try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]))}catch(e){return false}})();
-const OCR_CORE=OCR_DIR+(SIMD?'tesseract-core-simd-lstm.wasm.js':'tesseract-core-lstm.wasm.js');
-let ocrW=null,ocrIdle=0,camBusy=false,ocrRun=0,ocrUrl='';
-function loadScript(src){return new Promise((ok,no)=>{if(window.Tesseract)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('script'));document.head.appendChild(s)})}
-function ocrWorker(){
-  clearTimeout(ocrIdle);
-  if(!ocrW)ocrW=loadScript(OCR_DIR+'tesseract.min.js').then(()=>Tesseract.createWorker('eng',1,{
-    workerPath:OCR_DIR+'worker.min.js',corePath:OCR_CORE,langPath:OCR_DIR.replace(/\/$/,''),
-    workerBlobURL:false,cacheMethod:'none',gzip:true,
-    errorHandler:e=>{ocrFail&&ocrFail(e instanceof Error?e:new Error(String(e)))},
-    logger:m=>{if(m&&m.status==='recognizing text'&&ocrBusy&&!tapAt){const p=Math.round((m.progress||0)*100);if(p>0){ocrSt('글자 읽는 중 '+p+'%');ocrProg(p)}}}
-  })).then(async w=>{await w.setParameters({tessedit_pageseg_mode:'11',user_defined_dpi:'300'});return w})
-    .catch(e=>{ocrW=null;throw e});
-  return ocrW;
-}
-/* 쓰지 않는 글자 읽기 도구는 20초 뒤 정리 (메모리 반납). 멈췄거나 취소하면 바로 버림 */
-function ocrDrop(){clearTimeout(ocrIdle);const p=ocrW;ocrW=null;p&&p.then(w=>w.terminate()).catch(()=>{})}
-function ocrRelease(){clearTimeout(ocrIdle);if(!$('ocr').hidden&&!camBusy)return;ocrIdle=setTimeout(ocrDrop,20000)}
-function ocrProg(p){const b=$('ocrBar');b.hidden=p==null;b.classList.toggle('wait',p===0);b.firstChild.style.width=p>0?p+'%':''}
-let ocrBusy=false;
-const ocrSt=t=>{$('ocrSt').textContent=t};
-function ocrClose(){if(ocrBusy)ocrDrop();sel=[];ocrCur=-1;$('mGo').textContent='만들기';$('mGo').hidden=false;$('ocrGo').hidden=true;ocrProg(null);ocrRun++;ocrBusy=false;$('ocr').hidden=true;$('ocrChips').innerHTML='';$('fix').hidden=true;$('pick').hidden=true;fixAt=-1;$('ocrPh').hidden=true;$('ocrBoxes').innerHTML='';ocrJpg=null;tapAt=null;bub='';if(ocrUrl){URL.revokeObjectURL(ocrUrl);ocrUrl=''}ocrRelease()}
-function ocrHint(t){$('ocrHint').textContent=t||'';$('ocrHint').hidden=!t}
-function shoot(pick){camBusy=true;clearTimeout(ocrIdle);ocrWorker().catch(()=>{});const i=$(pick?'picIn':'camIn');i.value='';i.click()}
-/* 카메라 버튼: iPhone 기본 '텍스트 스캔'을 먼저 (가장 정확·빠름). 앱 안 사진 읽기는 보조 */
-function scanOpen(){ocrClose();$('scanChips').innerHTML='';$('scan').hidden=false;const c=$('mCode');c.value='';c.focus();renderLook()}
-function scanClose(){$('scan').hidden=true;$('scanChips').innerHTML=''}
-$('camBtn').onclick=()=>{if(!$('scan').hidden&&!$('mCode').value){scanClose();return}scanOpen()};
-$('photoBtn').onclick=()=>{scanClose();shoot(false)};
-$('pasteBtn').onclick=async()=>{
-  let t='';try{t=await navigator.clipboard.readText()}catch(e){}
-  if(!t){$('mCode').focus();$('mMsg').textContent='코드 칸을 길게 눌러 붙여넣기 해 주세요';return}
-  takeText(t,true);
-};
-/* 글에서 코드만 골라내기: 텍스트 스캔·붙여넣기로 주변 글자가 같이 들어온 경우 */
+/* ── 붙여넣은 글에서 코드만 골라내기 (주변 글자·한글·날짜가 같이 들어와도) ── */
+const trimTok=s=>s.normalize('NFKC').replace(/^[\s.,:;'"`()\[\]{}<>|_\-]+|[\s.,:;'"`()\[\]{}<>|_\-]+$/g,'');
+const DATE=/\d{4}[-./]\d{1,2}[-./]\d{1,2}|\d{1,2}[-./]\d{1,2}[-./]\d{2,4}/;
+const junk=s=>/[|]/.test(s)||(s.replace(/[A-Za-z0-9]/g,'').length/s.length>=.3)||(s.match(/[A-Za-z0-9]/g)||[]).length<4;
+const codeLike=s=>s.length>=4&&s.length<=40&&/^[\x21-\x7E]+$/.test(s)&&/[0-9]/.test(s)&&!/^\d{1,2}:\d{2}(:\d{2})?$/.test(s)&&!DATE.test(s);
+const kind=s=>(/[A-Za-z]/.test(s)?10:0)-(/^[\d\-./:]+$/.test(s)&&/[\-./:]/.test(s)?10:0);
 function codesIn(t){
   const out=[];
   for(let s of String(t).normalize('NFKC').split(/[\s,;|/·]+|[^\x00-\x7F]+/)){s=trimTok(s);if(codeLike(s)&&!junk(s)&&!out.includes(s))out.push(s)}
   return out.sort((a,b)=>kind(b)-kind(a));
 }
-function takeText(t,force){
+function chipsClose(){$('pickC').hidden=true;$('pickC').innerHTML=''}
+function takeText(t){
   const raw=String(t).normalize('NFKC').trim();
-  if(!force&&!/[\s]|[^\x00-\x7F]/.test(raw))return false;
-  const list=codesIn(raw);
-  if(!list.length){if(force){$('mCode').value=raw.replace(/\s+/g,'');renderLook()}return false}
+  if(!/\s|[^\x00-\x7F]/.test(raw))return;
+  const list=codesIn(raw);if(!list.length)return;
   $('mCode').value=list[0];$('mMsg').textContent='';$('mk').classList.remove('bad');
-  $('scanChips').innerHTML=list.length>1?list.slice(0,12).map((c,i)=>`<button type="button" class="mono" data-c="${esc(c)}" aria-pressed="${i===0}">${esc(c)}</button>`).join(''):'';
-  if(list.length>1)$('scan').hidden=false;
-  renderLook();return true;
+  $('pickC').innerHTML=list.length>1?list.slice(0,12).map((c,i)=>`<button type="button" class="mono" data-c="${esc(c)}" aria-pressed="${i===0}">${esc(c)}</button>`).join(''):'';
+  $('pickC').hidden=list.length<2;
 }
-$('scanChips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;$('mCode').value=b.dataset.c;$('scanChips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLook()};
+$('pickC').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;$('mCode').value=b.dataset.c;$('pickC').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLook()};
 /* 헷갈리기 쉬운 영문(O·I·l·S·B·Z·D)이 숫자 사이에 있으면 확인 안내 */
 function renderLook(){
   const v=$('mCode').value,l=$('look');
   const m=/\d/.test(v)?[...new Set((v.match(/[OoIlSsBZzDQ]/g)||[]))]:[];
   l.hidden=!m.length;
-  if(m.length)l.innerHTML='모니터와 같은지 확인하세요 · 영문 '+m.map(c=>'<b>'+esc(c)+'</b>').join(' ')+'이(가) 들어 있어요 (숫자 0·1·5·8·2와 헷갈리기 쉬움)';
+  if(m.length)l.innerHTML='원래 코드와 같은지 확인하세요 · 영문 '+m.map(c=>'<b>'+esc(c)+'</b>').join(' ')+'이(가) 들어 있어요 (숫자 0·1·5·8·2와 헷갈리기 쉬움)';
 }
-$('ocrAgain').onclick=()=>shoot(false);
-$('ocrPick').onclick=()=>shoot(true);
-$('ocrX').onclick=ocrClose;
-$('ocrGo').onclick=()=>$('mk').requestSubmit();
-$('camIn').onchange=$('picIn').onchange=e=>{camBusy=false;const f=e.target.files&&e.target.files[0];if(f)readPhoto(f)};
-
-/* 사진을 알맞은 크기로 줄여 JPEG로 (PNG 변환보다 훨씬 빠르고 메모리도 적음) */
-async function toJpeg(file){
-  const c=await toCanvas(file);
-  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));
-  const dim={w:c.width,h:c.height};
-  c.width=c.height=0;
-  if(!b)throw new Error('jpeg');
-  return {b,dim};
-}
-async function toCanvas(file){
-  let src,w,h,url='';
-  try{src=await createImageBitmap(file,{imageOrientation:'from-image'});w=src.width;h=src.height}
-  catch(e){url=URL.createObjectURL(file);try{src=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url});w=src.naturalWidth;h=src.naturalHeight}finally{URL.revokeObjectURL(url)}}
-  const long=Math.max(w,h),short=Math.min(w,h);
-  let k=Math.min(1,2400/long);if(short*k<700)k=Math.min(2.5,700/short);
-  const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
-  const x=c.getContext('2d',{willReadFrequently:true});
-  x.drawImage(src,0,0,c.width,c.height);
-  if(src.close)src.close();
-  return c;
-}
-/* 읽은 글자에서 코드처럼 보이는 것만 고르기 */
-const trimTok=s=>s.normalize('NFKC').replace(/[¢©§]/g,c=>({'¢':'c','©':'C','§':'S'}[c])).replace(/^[\s.,:;'"`()\[\]{}<>|_\-]+|[\s.,:;'"`()\[\]{}<>|_\-]+$/g,'');
-const DATE=/\d{4}[-./]\d{1,2}[-./]\d{1,2}|\d{1,2}[-./]\d{1,2}[-./]\d{2,4}/;
-/* 쓰레기 글자: | 포함, 기호가 30% 넘음, 영문·숫자가 4개 미만 */
-const junk=s=>/[|]/.test(s)||(s.replace(/[A-Za-z0-9]/g,'').length/s.length>=.3)||(s.match(/[A-Za-z0-9]/g)||[]).length<4;
-const codeLike=s=>s.length>=4&&s.length<=40&&/^[\x21-\x7E]+$/.test(s)&&/[0-9]/.test(s)&&!/^\d{1,2}:\d{2}(:\d{2})?$/.test(s)&&!DATE.test(s);
-/* 영문+숫자가 섞인 것을 앞에, 전화번호·날짜처럼 숫자와 기호뿐인 것은 뒤로 */
-const kind=s=>(/[A-Za-z]/.test(s)?10:0)-(/^[\d\-./:]+$/.test(s)&&/[\-./:]/.test(s)?10:0);
-/* 대문자 코드 안에 섞인 c·o·s·x 같은 소문자는 모양이 같아 잘못 읽은 경우가 많음 → 대문자로 바꾼 것도 후보에 */
-const upFix=s=>(/[A-Z].*[A-Z]/.test(s)&&/[a-z]/.test(s)&&!/[a-z]/.test(s.replace(/[cosuvwxz]/g,'')))?s.toUpperCase():'';
-function candidates(data,off,minConf){
-  if(minConf==null)minConf=55;
-  off=off||{x:0,y:0};const boxes=new Map();
-  const out=new Map();
-  const put=(s,sc,bx)=>{const o=out.get(s);if(o==null||o<sc){out.set(s,sc);if(bx)boxes.set(s,bx)}};
-  const add=(s,conf,bonus,bx)=>{s=trimTok(s||'');if(!codeLike(s)||junk(s)||(conf!=null&&conf<minConf))return;const sc=(conf||0)+bonus+Math.min(s.length,12)+kind(s);const u=upFix(s);if(u){put(u,sc+1,bx);put(s,sc-5,bx)}else put(s,sc,bx)};
-  const box=ws=>{const b=ws.map(w=>w.bbox).filter(Boolean);return b.length?{x0:Math.min(...b.map(q=>q.x0))+off.x,y0:Math.min(...b.map(q=>q.y0))+off.y,x1:Math.max(...b.map(q=>q.x1))+off.x,y1:Math.max(...b.map(q=>q.y1))+off.y}:null};
-  const lines=[];
-  for(const b of (data.blocks||[]))for(const p of (b.paragraphs||[]))for(const l of (p.lines||[]))lines.push(l);
-  /* 크게 찍힌 글자일수록 앞으로 */
-  const hgt=w=>w&&w.bbox?Math.max(0,w.bbox.y1-w.bbox.y0):0;
-  let maxH=1;for(const l of lines)for(const w of (l.words||[]))maxH=Math.max(maxH,hgt(w));
-  for(const l of lines){
-    const ws=(l.words||[]).filter(w=>w&&w.text);
-    for(const w of ws)add(w.text,w.confidence,hgt(w)/maxH*20,box([w]));
-    /* "AB 12345"처럼 띄어 쓴 코드: 조각마다 숫자가 있거나 1~2글자일 때만 붙여 봄 */
-    /* 띄어 읽힌 조각: 글자 사이가 가까우면(글자 높이 이내) 붙여 봄 */
-    for(let a=0;a<ws.length;a++)for(let z=a+1;z<Math.min(ws.length,a+3);z++){const g=ws.slice(a,z+1);let ok=g.every(w=>{const t=trimTok(w.text);return /^[A-Za-z0-9]+$/.test(t)&&(/[0-9]/.test(t)||t.length<=3)});for(let q=1;ok&&q<g.length;q++){const p=g[q-1].bbox,c=g[q].bbox;if(!p||!c||c.x0-p.x1>Math.max(p.y1-p.y0,c.y1-c.y0))ok=false}
-      if(ok){const conf=g.reduce((s,w)=>s+(w.confidence||0),0)/g.length;add(g.map(w=>trimTok(w.text)).join(''),conf,-8+hgt(g[0])/maxH*20,box(g))}}
-    if(false){const joined=ws.map(w=>trimTok(w.text)).join('');const conf=ws.reduce((a,w)=>a+(w.confidence||0),0)/ws.length;add(joined,conf,-15,box(ws))}
-  }
-  if(!lines.length)for(const t of String(data.text||'').split(/\s+/))add(t,60,0);
-  return [...out.entries()].sort((a,b)=>b[1]-a[1]).slice(0,30).map(e=>({code:e[0],box:boxes.get(e[0])||null}));
-}
-/* 읽은 코드 고르기: 여러 개 고를 수 있음. 사진 위 네모 = 읽은 코드 자리 */
-let sel=[],ocrCur=-1;
-function renderChips(){
-  /* 아래 칩은 고른 코드(와 사진에 자리가 없는 후보)만: 사진의 네모와 같은 내용을 두 번 보여 주지 않음 */
-  $('ocrChips').innerHTML=sel.map((o,i)=>(o.on||!o.box)?`<button type="button" class="mono${i===ocrCur?' cur':''}" data-i="${i}" aria-pressed="${o.on}" aria-label="${esc(o.code)}${o.on?' 선택됨, 고치려면 누르기':''}">${o.on?'✓ ':''}${esc(o.code||'(빈 코드)')}</button>`:'').join('');
-  const n=sel.filter(o=>o.on).length;
-  $('mGo').textContent='만들기';$('mGo').hidden=!$('ocr').hidden;
-  $('ocrGo').hidden=$('ocr').hidden||!n;$('ocrGo').textContent=n>1?n+'개 만들기':'이 코드로 만들기';
-  $('ocrNone').hidden=!n;
-  $('fixL').textContent=(n>1&&ocrCur>=0?'고치는 코드: '+sel[ocrCur].code+' · ':'')+'틀린 글자를 눌러 바꾸세요';
-  renderBoxes();
-}
-let ocrJpg=null,ocrDim={w:0,h:0},tapAt=null,bub='',bubT=0;
-function renderBoxes(){
-  const W=ocrDim.w||1,H=ocrDim.h||1;
-  const sc=($('ocrBoxes').clientWidth||W)/W;
-  $('ocrBoxes').innerHTML=sel.map((o,i)=>{if(!o.box)return'';const b=o.box,p=Math.max(4,(b.y1-b.y0)*.4,(22/sc-(b.y1-b.y0))/2);
-    const l=Math.max(0,b.x0-p),t=Math.max(0,b.y0-p),r=Math.min(W,b.x1+p),bt=Math.min(H,b.y1+p);
-    const cls=r/W>.9?'edge':'';
-    return `<button type="button" tabindex="-1" class="${cls}" data-i="${i}" aria-pressed="${o.on}" aria-label="${esc(o.code)}${o.on?' 선택됨':''}" style="left:${l/W*100}%;top:${t/H*100}%;width:${(r-l)/W*100}%;height:${(bt-t)/H*100}%">${o.on?'<i>✓</i>':''}</button>`}).join('')
-    +(tapAt?`<span class="tapd" style="left:${tapAt.x/W*100}%;top:${tapAt.y/H*100}%"></span>`:'')
-    +(tapAt&&bub?`<span class="bub" style="left:${Math.min(85,Math.max(15,tapAt.x/W*100))}%;top:${tapAt.y/H*100}%">${esc(bub)}</span>`:'');
-}
-/* 사진 위에 짧은 말풍선 (읽는 중 / 못 읽었어요) */
-function bubble(x,y,t,ms){clearTimeout(bubT);tapAt={x,y};bub=t;renderBoxes();if(ms)bubT=setTimeout(()=>{tapAt=null;bub='';renderBoxes()},ms)}
-function setCur(i){
-  ocrCur=i;$('mCode').value=i>=0?sel[i].code:'';changed.clear();fixAt=-1;$('mMsg').textContent='';
-  renderChips();renderFix();renderLook();
-  const n=sel.filter(o=>o.on).length;
-  if(sel.length>1||sel.some(o=>o.box))ocrHint(n?'빈 곳을 누르면 그 부분만 다시 읽어요':'쓸 코드를 사진에서 누르세요 · 빈 곳을 누르면 그 부분만 읽어요');
-  else ocrHint('사진과 맞는지 보세요 · 0/O, 1/I, 5/S, 8/B를 특히 확인');
-}
-/* 글자 읽기 도구가 멈추면 30초 기다리지 않고 바로 실패 처리 */
-let ocrFail=null;
-function ocrWait(p,ms){return Promise.race([p,new Promise((_,no)=>{ocrFail=no;setTimeout(()=>no(new Error('timeout')),ms||30000)})])}
-/* 사진 읽기 도구가 폰에 다 저장됐는지 (아직이면 받는 동안 더 기다림) */
-const ocrReady=()=>caches.open('barcode-ocr-1').then(c=>c.keys()).then(k=>k.length>=4).catch(()=>true);
-let ocrDl=false;
-async function readPhoto(file){
-  const run=++ocrRun;ocrBusy=true;
-  if(ocrUrl){URL.revokeObjectURL(ocrUrl);ocrUrl=''}
-  $('ocr').hidden=false;$('ocrChips').innerHTML='';ocrHint('');$('fix').hidden=true;fixAt=-1;$('ocrGo').hidden=true;$('ocrPh').hidden=true;$('ocrPh').classList.remove('big');$('ocrZoom').textContent='크게';$('ocrBoxes').innerHTML='';sel=[];ocrCur=-1;tapAt=null;bub='';$('ocrNone').hidden=true;$('ocrTip').hidden=true;
-  ocrSt('사진 준비 중…');ocrProg(0);
-  $('ocr').scrollIntoView({behavior:'smooth',block:'nearest'});
-  try{
-    const {b:jpg,dim}=await toJpeg(file);
-    if(run!==ocrRun)return;
-    ocrDim=dim;ocrJpg=jpg;ocrUrl=URL.createObjectURL(jpg);$('ocrImg').src=ocrUrl;$('ocrPh').hidden=false;
-    const ready=ocrW||await ocrReady();ocrDl=!ready;
-    ocrSt(ocrW?'글자 읽는 중…':ready?'읽을 준비 중… (처음엔 몇 초 걸려요)':'사진 읽기 도구 받는 중… 앱을 켜 두세요');
-    const w=await ocrWait(ocrWorker(),ready?30000:240000);ocrDl=false;
-    if(run!==ocrRun)return;
-    ocrSt('글자 읽는 중…');
-    const {data}=await ocrWait(w.recognize(jpg,{},{text:true,blocks:true}));
-    if(run!==ocrRun)return;
-    const list=candidates(data);
-    $('ocrTip').textContent=list.length?'코드를 눌러 고르기 · 다시 누르면 취소':'코드가 있는 곳을 눌러 보세요';$('ocrTip').hidden=false;
-    if(!list.length){
-      ocrSt('코드를 찾지 못했어요');
-      ocrHint('사진에서 코드 위를 누르면 그 부분만 다시 읽어요. 안 되면 코드를 크게, 흔들리지 않게 다시 찍어 보세요.');
-    }else{
-      ocrSt(list.length===1?'이 코드를 읽었어요':'쓸 코드를 누르세요 (여러 개 가능)');
-      sel=list.map(c=>({code:c.code,box:c.box,on:false}));ocrCur=-1;
-      if(list.length===1){sel[0].on=true;setCur(0)}
-      else setCur(-1);
-    }
-  }catch(e){
-    if(run!==ocrRun)return;
-    ocrDrop();
-    ocrSt('글자를 읽지 못했어요');
-    ocrHint(navigator.onLine?'잠시 뒤 다시 찍어 보세요. 코드 칸을 길게 누르고 \'텍스트 스캔\'을 눌러 읽을 수도 있어요.':'글자 읽는 도구가 아직 폰에 저장되지 않았어요. 인터넷이 될 때 앱을 한 번 열어 두면 그다음부터는 인터넷 없이도 돼요. 지금은 코드 칸을 길게 누르고 \'텍스트 스캔\'을 써 보세요.');
-  }finally{
-    if(run===ocrRun){ocrBusy=false;ocrProg(null);ocrRelease()}
-  }
-}
-/* 사진을 누르면: 누른 자리에서 가장 가까운 네모(화면에서 24px 안)를 고르거나 취소. 근처에 네모가 없으면 그 부분만 다시 읽기 */
-$('ocrBoxes').onclick=e=>{
-  const r=$('ocrBoxes').getBoundingClientRect();if(!r.width)return;
-  const k=ocrDim.w/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;
-  $('ocrTip').hidden=true;
-  if(ocrBusy){if(tapAt)bubble(tapAt.x,tapAt.y,'읽는 중이에요…');else ocrHint('읽는 중이에요 · 끝나면 눌러 주세요');return}
-  /* 누른 점과 네모 사이 거리. 같으면(둘 다 안에 있으면) 작은 네모 우선: 두 코드를 붙인 큰 후보가 낱개를 가로채지 않게 */
-  const near=o=>{if(!o.box)return 1e9;const b=o.box;return Math.hypot(Math.max(b.x0-x,0,x-b.x1),Math.max(b.y0-y,0,y-b.y1))};
-  const area=o=>(o.box.x1-o.box.x0)*(o.box.y1-o.box.y0);
-  let i=-1,best=24*k;sel.forEach((o,j)=>{const d=near(o);if(d<best-.5||(i>=0&&Math.abs(d-best)<=.5&&area(o)<area(sel[i]))){best=Math.min(best,d);i=j}});
-  if(i>=0){const o=sel[i];
-    if(!o.on){o.on=true;setCur(i)}
-    else{o.on=false;setCur(ocrCur===i?sel.findIndex(x=>x.on):ocrCur)}
-    return}
-  if(ocrJpg)readAt(x,y);
-};
-$('ocrZoom').onclick=e=>{e.stopPropagation();const big=$('ocrPh').classList.toggle('big');$('ocrZoom').textContent=big?'작게':'크게';if(big)$('ocrPh').scrollIntoView({behavior:'smooth',block:'start'})};
-/* 잘라 낸 부분을 2배 키우고 흑백·대비를 올려 작은 글씨·흐린 사진도 읽기 쉽게 */
-async function cropFor(x,y){
-  const W=ocrDim.w,H=ocrDim.h;
-  const cw=Math.round(Math.min(W,Math.max(W*.7,360))),ch=Math.round(Math.min(H,Math.max(H*.12,140)));
-  const cx=Math.round(Math.min(Math.max(0,x-cw/2),W-cw)),cy=Math.round(Math.min(Math.max(0,y-ch/2),H-ch));
-  const im0=$('ocrImg');if(!im0.complete||!im0.naturalWidth)await im0.decode();
-  const s=Math.min(2,1800/cw),c=document.createElement('canvas');c.width=Math.round(cw*s);c.height=Math.round(ch*s);
-  const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(im0,cx,cy,cw,ch,0,0,c.width,c.height);
-  const im=g.getImageData(0,0,c.width,c.height),d=im.data;let lo=255,hi=0;
-  for(let i=0;i<d.length;i+=4){const v=d[i]*.3+d[i+1]*.59+d[i+2]*.11;d[i]=v;if(v<lo)lo=v;if(v>hi)hi=v}
-  const sc=255/Math.max(40,hi-lo);
-  for(let i=0;i<d.length;i+=4){const v=Math.max(0,Math.min(255,(d[i]-lo)*sc));d[i]=d[i+1]=d[i+2]=v}
-  g.putImageData(im,0,0);
-  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));c.width=c.height=0;
-  return {blob,cx,cy,s};
-}
-async function readAt(x,y){
-  const run=ocrRun;ocrBusy=true;bubble(x,y,'읽는 중…');
-  try{
-    const {blob,cx,cy,s}=await cropFor(x,y);
-    const w=await ocrWait(ocrWorker());
-    if(run!==ocrRun)return;
-    const {data}=await ocrWait(w.recognize(blob,{},{text:true,blocks:true}));
-    if(run!==ocrRun)return;
-    /* 누른 자리에 가장 가까운 코드 하나 (확대한 만큼 좌표를 되돌림) */
-    const back=c=>c.box?{code:c.code,box:{x0:cx+c.box.x0/s,y0:cy+c.box.y0/s,x1:cx+c.box.x1/s,y1:cy+c.box.y1/s}}:c;
-    const d=c=>c.box?Math.hypot(Math.max(c.box.x0-x,0,x-c.box.x1),Math.max(c.box.y0-y,0,y-c.box.y1)*3):1e9;
-    /* 누른 곳은 사용자가 코드라고 짚은 자리라 덜 엄격하게 */
-    const got=candidates(data,null,25).map(back).sort((a,b)=>d(a)-d(b))[0];
-    if(!got||d(got)>Math.max(ocrDim.h*.08,40)){bubble(x,y,'못 읽었어요',1600);ocrHint('누른 곳을 읽지 못했어요 · 코드 위를 다시 누르거나, 보이는 대로 코드 칸에 입력하세요');return}
-    tapAt=null;bub='';
-    /* 이미 있는 코드이거나 같은 자리(절반 넘게 겹침)면 그 코드를 고름 */
-    const ov=(a,b)=>{if(!a||!b)return 0;const w=Math.max(0,Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)),h=Math.max(0,Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0));return w*h/Math.max(1,Math.min((a.x1-a.x0)*(a.y1-a.y0),(b.x1-b.x0)*(b.y1-b.y0)))};
-    let i=sel.findIndex(o=>o.code===got.code||ov(o.box,got.box)>.5);
-    if(i<0){sel.push({code:got.code,box:got.box,on:true});i=sel.length-1}else{sel[i].on=true;if(!sel[i].box)sel[i].box=got.box}
-    ocrSt('쓸 코드를 누르세요 (여러 개 가능)');
-    setCur(i);
-  }catch(err){
-    if(run!==ocrRun)return;
-    bubble(x,y,'못 읽었어요',1600);ocrHint('누른 곳을 읽지 못했어요 · 다시 눌러 보세요');
-  }finally{
-    if(run===ocrRun){ocrBusy=false;ocrProg(null);ocrRelease()}
-  }
-}
-$('ocrNone').onclick=()=>{sel.forEach(o=>o.on=false);setCur(-1)};
-$('ocrChips').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,o=sel[i];if(!o)return;
-  if(!o.on){o.on=true;setCur(i)}else if(ocrCur!==i)setCur(i);else{o.on=false;setCur(sel.findIndex(x=>x.on))}};
-
-/* ── 한 글자만 고치기: 코드를 글자 칸으로 보여 주고, 누른 칸만 바꿈 ── */
-const LOOK=['0OoDQ','1lIi7!','5Ss','8B','2Zz','6Gb','9gq','4A','Cc','Kk','Pp','Uu','Vv','Ww','Xx','Yy','Jj','Mm','Nn','Ee','Ff','Hh','Rr','Tt','-_','.,'];
-function alts(ch){
-  const set=[];const add=c=>{if(c!==ch&&!set.includes(c))set.push(c)};
-  for(const g of LOOK)if(g.includes(ch))for(const c of g)add(c);
-  if(ch.toLowerCase()!==ch.toUpperCase()){add(ch.toUpperCase());add(ch.toLowerCase())}
-  return set.slice(0,8);
-}
-let fixAt=-1;const changed=new Set();
-function renderFix(){
-  const v=$('mCode').value;
-  $('fix').hidden=$('ocr').hidden||!v||[...v].length>40;
-  if($('fix').hidden){fixAt=-1;$('pick').hidden=true;return}
-  const cs=[...v];if(fixAt>=cs.length)fixAt=-1;
-  $('tiles').innerHTML=cs.map((c,i)=>`<button type="button" class="mono${changed.has(i)?' ch':''}" data-at="${i}" aria-pressed="${i===fixAt}" aria-label="${i+1}번째 글자 ${esc(c)}">${c===' '?'␣':esc(c)}</button>`).join('');
-  if(fixAt<0){$('pick').hidden=true;return}
-  const ch=cs[fixAt];
-  $('pickL').textContent=(fixAt+1)+'번째 글자 '+ch+' →  바꿀 글자를 누르세요';
-  $('pickO').innerHTML=alts(ch).map(c=>`<button type="button" class="mono" data-to="${esc(c)}">${esc(c)}</button>`).join('')
-    +`<input id="pickIn" class="mono" placeholder="직접" aria-label="바꿀 글자 직접 입력" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="3" enterkeyhint="done">`
-    +`<button type="button" class="del" data-to="">지우기</button>`;
-  $('pick').hidden=false;
-}
-function replaceAt(i,to){
-  const cs=[...$('mCode').value];if(i<0||i>=cs.length)return;
-  cs.splice(i,1,...[...to]);$('mCode').value=cs.join('');
-  /* 바뀐 칸 표시: 글자 수가 달라지면 뒤쪽 표시는 지움 */
-  if([...to].length!==1){for(const k of [...changed])if(k>=i)changed.delete(k)}
-  if(to)changed.add(i);
-  fixAt=-1;$('mMsg').textContent='';
-  if(ocrCur>=0&&sel[ocrCur]){sel[ocrCur].code=$('mCode').value;renderChips()}
-  renderFix();
-}
-$('tiles').onclick=e=>{const b=e.target.closest('[data-at]');if(!b)return;const i=+b.dataset.at;fixAt=fixAt===i?-1:i;renderFix()};
-$('pickO').onclick=e=>{const b=e.target.closest('[data-to]');if(b)replaceAt(fixAt,b.dataset.to)};
-$('pickO').addEventListener('keydown',e=>{if(e.target.id==='pickIn'&&e.key==='Enter'){e.preventDefault();const t=e.target.value.normalize('NFKC').replace(/\s/g,'');if(t){e.target.blur();replaceAt(fixAt,t)}}});
-$('pickO').addEventListener('change',e=>{if(e.target.id!=='pickIn')return;const t=e.target.value.normalize('NFKC').replace(/\s/g,'');if(t&&fixAt>=0)replaceAt(fixAt,t)});
-$('mCode').addEventListener('input',e=>{if($('ocr').hidden&&e.inputType!=='deleteContentBackward'&&takeText($('mCode').value,false)){}renderLook();changed.clear();fixAt=-1;if(!$('ocr').hidden&&ocrCur>=0&&sel[ocrCur]){sel[ocrCur].code=$('mCode').value;renderChips()}renderFix()});
+$('mCode').addEventListener('input',e=>{if(e.inputType!=='deleteContentBackward')takeText($('mCode').value);if(!$('mCode').value)chipsClose();renderLook()});
 
 /* ── 여러 개 한 번에 입력: 한 줄에 하나, "이름 코드" 또는 "코드" ── */
 $('multiGo').onclick=()=>{
@@ -1101,11 +746,11 @@ addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{
 let hiddenAt=0;
 /* 지난 근무 때 만든 바코드(14시간 넘음)는 자동으로 열지 않음 · 입력하던 중이면 열지 않음 */
 let wasTyping=false;
-const typing=()=>document.activeElement.matches('input,textarea')||!!$('mCode').value||!!$('multi').value.trim()||!$('ocr').hidden;
+const typing=()=>document.activeElement.matches('input,textarea')||!!$('mCode').value||!!$('multi').value.trim();
 function autoOpen(){if(fsOpen||typing())return;const i=S.on.findIndex(fresh);if(i>=0)openFs(i)}
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){flush();hiddenAt=Date.now();wasTyping=typing();if(!camBusy&&!ocrBusy&&ocrW){clearTimeout(ocrIdle);ocrIdle=setTimeout(ocrDrop,20000)}}
-  else{lock();if(!focusHold)renderOn();if(camBusy){setTimeout(()=>{camBusy=false;if(!ocrBusy)ocrRelease()},1500)}else if(ocrW&&!ocrBusy){clearTimeout(ocrIdle);ocrRelease()}else if(hiddenAt&&Date.now()-hiddenAt>60000&&!ocrBusy&&!wasTyping)autoOpen()}
+  if(document.hidden){flush();hiddenAt=Date.now();wasTyping=typing()}
+  else{lock();if(!focusHold)renderOn();if(hiddenAt&&Date.now()-hiddenAt>60000&&!wasTyping)autoOpen()}
 });
 addEventListener('pagehide',flush);
 
@@ -1121,18 +766,12 @@ if('serviceWorker' in navigator){
   syncText(hadCtl?'이 폰에만 저장':'오프라인 준비 중…');
   sw.addEventListener('message',e=>{const d=e.data||{};
     if(d.updated){$('upd').hidden=false;return}
-    if(d.ocrWarm!=null&&ocrDl&&!d.done&&ocrBusy)ocrSt('사진 읽기 도구 받는 중 '+Math.round(d.ocrWarm/d.of*100)+'% · 앱을 켜 두세요');
-    if(d.ocrWarm!=null){
-      if(d.done)syncText('오프라인 준비 완료');
-      else if(d.failed)syncText(navigator.onLine?'사진 읽기 준비 실패 · 다시 열면 이어서':'사진 읽기는 인터넷 연결 후 준비');
-      else syncText('사진 읽기 준비 중 '+Math.round(d.ocrWarm/d.of*100)+'% · 앱을 켜 두세요');
-    }});
+  });
   sw.addEventListener('controllerchange',()=>{if(hadCtl)$('upd').hidden=false;hadCtl=true});
   $('updGo').onclick=()=>location.reload();
   addEventListener('load',()=>{
     sw.register('sw.js').catch(()=>{});
-    /* 사진 읽기 도구를 인터넷이 될 때 미리 폰에 저장해 둠 (오프라인용) */
-    sw.ready.then(r=>{if(r.active)r.active.postMessage({warmOcr:OCR_CORE.slice(OCR_DIR.length)})}).catch(()=>{});
+    sw.ready.then(r=>{if(r.active)r.active.postMessage({hello:1});syncText('이 폰에만 저장')}).catch(()=>{});
   });
 }
 }
