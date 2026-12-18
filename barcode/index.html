@@ -159,6 +159,11 @@ section{padding-top:8px}
 .cards{display:grid;gap:10px}
 .bc{background:#fff;color:#111;border-radius:16px;padding:8px 16px 12px;box-shadow:var(--sh)}
 .bc .top{display:flex;gap:2px;align-items:center}
+.bc input.wh{display:block;width:100%;min-height:48px;font-size:26px;letter-spacing:-.03em}
+.bc input.wh::placeholder{font-size:20px}
+.bc input.mm{font-size:14px;font-weight:500;color:#62625e}
+.bc input.mm::placeholder{font-size:14px}
+.bc.old input.wh{color:#77776f}
 .bc input{flex:1;min-height:40px;border:0;border-bottom:1px solid transparent;border-radius:0;padding:2px 0;background:transparent;color:#111;font-size:18px;font-weight:700;letter-spacing:-.02em}
 .bc input:focus{outline:0;border-bottom-color:#111}
 .bc input::placeholder{color:#b0b0aa;font-weight:400;font-size:15px}
@@ -348,7 +353,7 @@ function norm(r){
     let code=o.code,name=o.name,ref=o.ref;
     if(code==null){const it=find(String(o.id));if(!it)continue;code=it.code;name=it.name;ref=it.id}
     let id=String(o.code==null?uid():(o.id||uid()));if(oseen.has(id))id=uid();oseen.add(id);
-    on.push({id,ref:ref?String(ref):'',name:String(name||''),code:String(code),memo:String(o.memo||''),at:+o.at||0});
+    on.push({id,ref:ref?String(ref):'',name:String(name||''),code:String(code),memo:String(o.memo||''),who:String(o.who||''),at:+o.at||0});
   }
   return {items,on,del:(Array.isArray(r.del)?r.del.map(String):[]).slice(-300),fmt:FMTS.includes(r.fmt)?r.fmt:'CODE128',t:+r.t||0,bk:+r.bk||0,chg:+r.chg||0};
 }
@@ -424,7 +429,7 @@ function showNew(list){
   for(const o of list.slice().reverse()){
     o.code=enc(o.code);o.at=Date.now();
     const old=S.on.findIndex(x=>x.code===o.code);
-    if(old>=0){const x=S.on.splice(old,1)[0];x.at=o.at;if(o.memo)x.memo=o.memo;if(o.ref)x.ref=o.ref;S.on.unshift(x);dup++}
+    if(old>=0){const x=S.on.splice(old,1)[0];if(!fresh(x))x.who='';x.at=o.at;if(o.memo)x.memo=o.memo;if(o.who)x.who=o.who;if(o.ref)x.ref=o.ref;S.on.unshift(x);dup++}
     else S.on.unshift(o);
   }
   save();
@@ -456,7 +461,7 @@ function renderOn(){
   $('onH').textContent='띄운 바코드'+(on.length?' · '+on.length:'');
   $('clearOn').hidden=!on.length;
   $('saveAll').hidden=on.filter(o=>!inList(o)).length<2;$('saveAll').textContent='모두 목록에 추가';
-  $('cards').innerHTML=on.length?on.map((o,i)=>`<div class="bc${fresh(o)?'':' old'}"><div class="top"><input data-memo="${esc(o.id)}" value="${esc(label(o))}" placeholder="이름 없음" aria-label="이름">${svHtml(o)}<button class="x" data-off="${esc(o.id)}" aria-label="내리기">×</button></div><button class="tap" data-i="${i}" aria-label="${esc(label(o)||o.code)} 바코드 크게 보기"><svg data-c="${esc(o.code)}"></svg><span class="meta">${metaHtml(o)}</span></button><p class="warn" hidden>코드가 길어요 · 크게 보면 세로로 돌려서 보여 줘요</p></div>`).join('')
+  $('cards').innerHTML=on.length?on.map((o,i)=>`<div class="bc${fresh(o)?'':' old'}"><input class="wh" data-who="${esc(o.id)}" value="${esc(o.who||'')}" placeholder="이름" aria-label="쓰는 사람 이름" autocomplete="off"><div class="top"><input class="mm" data-memo="${esc(o.id)}" value="${esc(label(o))}" placeholder="바코드 이름" aria-label="바코드 이름">${svHtml(o)}<button class="x" data-off="${esc(o.id)}" aria-label="내리기">×</button></div><button class="tap" data-i="${i}" aria-label="${esc(o.who||label(o)||o.code)} 바코드 크게 보기"><svg data-c="${esc(o.code)}"></svg><span class="meta">${metaHtml(o)}</span></button><p class="warn" hidden>코드가 길어요 · 크게 보면 세로로 돌려서 보여 줘요</p></div>`).join('')
     :`<div class="empty">위에 코드를 입력하거나, 목록에서 항목을 누르세요</div>`;
   const avail=Math.max(120,$('cards').clientWidth-32);
   $('cards').querySelectorAll('svg').forEach(s=>{drawBar(s,s.dataset.c,avail,96);const b=s.closest('.bc');if(b&&s.isConnected&&thin(s))b.querySelector('.warn').hidden=false});
@@ -935,7 +940,7 @@ $('lst').onclick=e=>{
     const id=d.dataset.del;listEdit(()=>{S.items=S.items.filter(x=>x.id!==id)});S.del.push(id);S.del=S.del.slice(-300);save();renderAll()}
 };
 $('editBtn').onclick=()=>{const on=$('lst').classList.toggle('edit');$('editBtn').textContent=on?'완료':'편집'};
-$('cards').oninput=e=>{const id=e.target.dataset.memo;if(!id)return;const o=S.on.find(x=>x.id===id);if(o){o.memo=e.target.value.trim()?e.target.value:'';const p=o.fill&&o.ref&&byId(o.ref);if(p){p.name=o.memo.trim();S.chg=Date.now();listDirty=true}save(true)}};
+$('cards').oninput=e=>{const wid=e.target.dataset.who;if(wid){const w=S.on.find(x=>x.id===wid);if(w){w.who=e.target.value;save(true)}return}const id=e.target.dataset.memo;if(!id)return;const o=S.on.find(x=>x.id===id);if(o){o.memo=e.target.value.trim()?e.target.value:'';const p=o.fill&&o.ref&&byId(o.ref);if(p){p.name=o.memo.trim();S.chg=Date.now();listDirty=true}save(true)}};
 let listDirty=false;
 $('cards').addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')focusHold=true});
 $('cards').addEventListener('focusout',e=>{if(e.target.tagName!=='INPUT')return;focusHold=false;flush();
@@ -1006,7 +1011,7 @@ function layoutFs(){
 function openFs(i){
   const on=S.on;if(!on.length)return;
   lastFocus=document.activeElement;
-  track.innerHTML=on.map(o=>`<div class="slide"><div class="nm">${esc(label(o)||' ')}</div><div class="lb">${o.memo&&o.name&&o.memo!==o.name?esc(o.name):''}</div><div class="bx"><svg data-c="${esc(o.code)}"></svg></div><div class="cd mono">${esc(o.code)}</div></div>`).join('');
+  track.innerHTML=on.map(o=>`<div class="slide"><div class="nm">${esc(o.who||label(o)||' ')}</div><div class="lb">${o.who?esc(label(o)):(o.memo&&o.name&&o.memo!==o.name?esc(o.name):'')}</div><div class="bx"><svg data-c="${esc(o.code)}"></svg></div><div class="cd mono">${esc(o.code)}</div></div>`).join('');
   $('fs').hidden=false;fsOpen=true;lastNav='';
   layoutFs();
   requestAnimationFrame(()=>{track.scrollTo({left:i*track.clientWidth,behavior:'instant'});nav()});
