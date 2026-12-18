@@ -65,8 +65,18 @@ h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
 #ocrBar.wait i{width:30%;animation:slide 1.2s ease-in-out infinite}
 @keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
 #ocrGo{width:100%;margin-top:12px}
-#ocrImg{display:block;max-width:100%;max-height:140px;margin:6px auto 0;border-radius:8px}
-#ocrImg[hidden]{display:none}
+#ocrPh{margin:8px 0 0;text-align:center}
+#ocrPh[hidden]{display:none}
+.phw{position:relative;display:inline-block;max-width:100%;vertical-align:top;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#ocrImg{display:block;max-width:100%;max-height:min(52vh,420px);border-radius:10px;-webkit-touch-callout:none;pointer-events:none}
+#ocrBoxes{position:absolute;inset:0;cursor:crosshair}
+#ocrBoxes button{position:absolute;min-height:0;padding:0;border:0;border-radius:4px;background:transparent;outline:2px dashed rgba(0,0,0,.55);outline-offset:2px;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+#ocrBoxes button::before{content:"";position:absolute;inset:-12px}
+#ocrBoxes button[aria-pressed=true]{outline:3px solid #111;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+#ocrBoxes button i{position:absolute;right:100%;top:50%;margin:-9px 7px 0 0;width:18px;height:18px;border-radius:50%;background:#111;color:#fff;font:700 11px/18px -apple-system,sans-serif;font-style:normal;box-shadow:0 0 0 2px #fff;pointer-events:none}
+#ocrBoxes .tapd{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #111;animation:pulse .9s ease-in-out infinite alternate;pointer-events:none}
+@keyframes pulse{from{transform:scale(.7)}to{transform:scale(1.15)}}
+#ocrNone{color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chips button{min-height:44px;padding:0 14px;border-radius:999px;background:light-dark(#f0f0ec,#232326);color:var(--ink);font-weight:600;font-size:17px}
 .chips button[aria-pressed=true]{background:var(--ac);color:var(--acink)}
@@ -108,7 +118,7 @@ h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
   <div id="ocr" hidden aria-live="polite">
     <div class="ohd"><span id="ocrSt" class="ost"></span><button type="button" id="ocrX" aria-label="사진 읽기 닫기">×</button></div>
     <div id="ocrBar" hidden><i></i></div>
-    <img id="ocrImg" alt="찍은 사진" hidden>
+    <div id="ocrPh" hidden><div class="phw"><img id="ocrImg" alt="찍은 사진"><div id="ocrBoxes" role="group" aria-label="사진 속 코드: 눌러서 고르기"></div></div></div>
     <div id="ocrChips" class="chips"></div>
     <div id="fix" hidden>
       <p class="fl">틀린 글자를 눌러 바꾸세요</p>
@@ -119,7 +129,7 @@ h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
       </div>
     </div>
     <p id="ocrHint" class="hint" hidden></p>
-    <div class="row"><button type="button" id="ocrAgain">다시 찍기</button><button type="button" id="ocrPick">앨범에서 고르기</button></div>
+    <div class="row"><button type="button" id="ocrAgain">다시 찍기</button><button type="button" id="ocrPick">앨범에서 고르기</button><button type="button" id="ocrNone" hidden>선택 모두 취소</button></div>
     <button type="button" id="ocrGo" class="pri" hidden>이 코드로 만들기</button>
   </div>
   <details id="multiBox">
@@ -402,7 +412,7 @@ function ocrWorker(){
     workerPath:OCR_DIR+'worker.min.js',corePath:OCR_CORE,langPath:OCR_DIR.replace(/\/$/,''),
     workerBlobURL:false,cacheMethod:'none',gzip:true,
     errorHandler:()=>{},
-    logger:m=>{if(m&&m.status==='recognizing text'&&ocrBusy){const p=Math.round((m.progress||0)*100);if(p>0){ocrSt('글자 읽는 중 '+p+'%');ocrProg(p)}}}
+    logger:m=>{if(m&&m.status==='recognizing text'&&ocrBusy&&!tapAt){const p=Math.round((m.progress||0)*100);if(p>0){ocrSt('글자 읽는 중 '+p+'%');ocrProg(p)}}}
   })).then(async w=>{await w.setParameters({tessedit_pageseg_mode:'11',user_defined_dpi:'300'});return w})
     .catch(e=>{ocrW=null;throw e});
   return ocrW;
@@ -413,7 +423,7 @@ function ocrRelease(){clearTimeout(ocrIdle);ocrIdle=setTimeout(ocrDrop,20000)}
 function ocrProg(p){const b=$('ocrBar');b.hidden=p==null;b.classList.toggle('wait',p===0);b.firstChild.style.width=p>0?p+'%':''}
 let ocrBusy=false;
 const ocrSt=t=>{$('ocrSt').textContent=t};
-function ocrClose(){if(ocrBusy)ocrDrop();sel=[];ocrCur=-1;$('mGo').textContent='만들기';$('ocrGo').hidden=true;ocrProg(null);ocrRun++;ocrBusy=false;$('ocr').hidden=true;$('ocrChips').innerHTML='';$('fix').hidden=true;$('pick').hidden=true;fixAt=-1;$('ocrImg').hidden=true;if(ocrUrl){URL.revokeObjectURL(ocrUrl);ocrUrl=''}}
+function ocrClose(){if(ocrBusy)ocrDrop();sel=[];ocrCur=-1;$('mGo').textContent='만들기';$('ocrGo').hidden=true;ocrProg(null);ocrRun++;ocrBusy=false;$('ocr').hidden=true;$('ocrChips').innerHTML='';$('fix').hidden=true;$('pick').hidden=true;fixAt=-1;$('ocrPh').hidden=true;$('ocrBoxes').innerHTML='';ocrJpg=null;tapAt=null;if(ocrUrl){URL.revokeObjectURL(ocrUrl);ocrUrl=''}}
 function ocrHint(t){$('ocrHint').textContent=t||'';$('ocrHint').hidden=!t}
 function shoot(pick){camBusy=true;ocrWorker().catch(()=>{});ocrRelease();const i=$(pick?'picIn':'camIn');i.value='';i.click()}
 $('camBtn').onclick=()=>shoot(false);
@@ -427,6 +437,7 @@ $('camIn').onchange=$('picIn').onchange=e=>{camBusy=false;const f=e.target.files
 async function toJpeg(file){
   const c=await toCanvas(file);
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));
+  ocrDim={w:c.width,h:c.height};
   c.width=c.height=0;
   if(!b)throw new Error('jpeg');
   return b;
@@ -451,10 +462,12 @@ const codeLike=s=>s.length>=4&&s.length<=40&&/^[\x21-\x7E]+$/.test(s)&&/[0-9]/.t
 const kind=s=>(/[A-Za-z]/.test(s)?10:0)-(/^[\d\-./:]+$/.test(s)&&/[\-./:]/.test(s)?10:0);
 /* 대문자 코드 안에 섞인 c·o·s·x 같은 소문자는 모양이 같아 잘못 읽은 경우가 많음 → 대문자로 바꾼 것도 후보에 */
 const upFix=s=>(/[A-Z].*[A-Z]/.test(s)&&/[a-z]/.test(s)&&!/[a-z]/.test(s.replace(/[cosuvwxz]/g,'')))?s.toUpperCase():'';
-function candidates(data){
+function candidates(data,off){
+  off=off||{x:0,y:0};const boxes=new Map();
   const out=new Map();
-  const put=(s,sc)=>{const o=out.get(s);if(o==null||o<sc)out.set(s,sc)};
-  const add=(s,conf,bonus)=>{s=trimTok(s||'');if(!codeLike(s))return;const sc=(conf||0)+bonus+Math.min(s.length,12)+kind(s);const u=upFix(s);if(u){put(u,sc+1);put(s,sc-5)}else put(s,sc)};
+  const put=(s,sc,bx)=>{const o=out.get(s);if(o==null||o<sc){out.set(s,sc);if(bx)boxes.set(s,bx)}};
+  const add=(s,conf,bonus,bx)=>{s=trimTok(s||'');if(!codeLike(s))return;const sc=(conf||0)+bonus+Math.min(s.length,12)+kind(s);const u=upFix(s);if(u){put(u,sc+1,bx);put(s,sc-5,bx)}else put(s,sc,bx)};
+  const box=ws=>{const b=ws.map(w=>w.bbox).filter(Boolean);return b.length?{x0:Math.min(...b.map(q=>q.x0))+off.x,y0:Math.min(...b.map(q=>q.y0))+off.y,x1:Math.max(...b.map(q=>q.x1))+off.x,y1:Math.max(...b.map(q=>q.y1))+off.y}:null};
   const lines=[];
   for(const b of (data.blocks||[]))for(const p of (b.paragraphs||[]))for(const l of (p.lines||[]))lines.push(l);
   /* 크게 찍힌 글자일수록 앞으로 */
@@ -462,12 +475,12 @@ function candidates(data){
   let maxH=1;for(const l of lines)for(const w of (l.words||[]))maxH=Math.max(maxH,hgt(w));
   for(const l of lines){
     const ws=(l.words||[]).filter(w=>w&&w.text);
-    for(const w of ws)add(w.text,w.confidence,hgt(w)/maxH*20);
+    for(const w of ws)add(w.text,w.confidence,hgt(w)/maxH*20,box([w]));
     /* "AB 12345"처럼 띄어 쓴 코드: 조각마다 숫자가 있거나 1~2글자일 때만 붙여 봄 */
-    if(ws.length>1&&ws.length<=3&&ws.every(w=>/[0-9]/.test(w.text)||w.text.trim().length<=2)){const joined=ws.map(w=>trimTok(w.text)).join('');const conf=ws.reduce((a,w)=>a+(w.confidence||0),0)/ws.length;add(joined,conf,-15)}
+    if(ws.length>1&&ws.length<=3&&ws.every(w=>/[0-9]/.test(w.text)||w.text.trim().length<=2)){const joined=ws.map(w=>trimTok(w.text)).join('');const conf=ws.reduce((a,w)=>a+(w.confidence||0),0)/ws.length;add(joined,conf,-15,box(ws))}
   }
   if(!lines.length)for(const t of String(data.text||'').split(/\s+/))add(t,50,0);
-  return [...out.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5).map(e=>e[0]);
+  return [...out.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6).map(e=>({code:e[0],box:boxes.get(e[0])||null}));
 }
 /* 읽은 코드 고르기: 여러 개 고를 수 있음. 파란 테두리 = 지금 코드 칸에서 고치는 코드 */
 let sel=[],ocrCur=-1;
@@ -476,24 +489,35 @@ function renderChips(){
   const n=sel.filter(o=>o.on).length;
   $('mGo').textContent=(!$('ocr').hidden&&n>1)?n+'개 만들기':'만들기';
   $('ocrGo').hidden=$('ocr').hidden||!n;$('ocrGo').textContent=n>1?n+'개 만들기':'이 코드로 만들기';
+  $('ocrNone').hidden=!n;
+  renderBoxes();
+}
+/* 사진 위 네모: 사진 속 코드 자리. 누르면 고르고, 다시 누르면 취소 */
+let ocrJpg=null,ocrDim={w:0,h:0},tapAt=null;
+function renderBoxes(){
+  const W=ocrDim.w||1,H=ocrDim.h||1;
+  $('ocrBoxes').innerHTML=sel.map((o,i)=>{if(!o.box)return'';const b=o.box,p=Math.max(4,(b.y1-b.y0)*.25);
+    const l=Math.max(0,b.x0-p),t=Math.max(0,b.y0-p),r=Math.min(W,b.x1+p),bt=Math.min(H,b.y1+p);
+    return `<button type="button" data-i="${i}" aria-pressed="${o.on}" aria-label="${esc(o.code)}${o.on?' 선택됨':''}" style="left:${l/W*100}%;top:${t/H*100}%;width:${(r-l)/W*100}%;height:${(bt-t)/H*100}%">${o.on?'<i>✓</i>':''}</button>`}).join('')
+    +(tapAt?`<span class="tapd" style="left:${tapAt.x/W*100}%;top:${tapAt.y/H*100}%"></span>`:'');
 }
 function setCur(i){
   ocrCur=i;$('mCode').value=i>=0?sel[i].code:'';changed.clear();fixAt=-1;$('mMsg').textContent='';
   renderChips();renderFix();
   const n=sel.filter(o=>o.on).length;
-  if(sel.length>1)ocrHint(n>1?'테두리 친 코드를 고치는 중이에요. 다른 코드를 고치려면 그 코드를 누르세요.':'맞는 코드를 누르세요 (여러 개 가능, 다시 누르면 빠짐)');
+  if(sel.length>1)ocrHint(n>1?n+'개 골랐어요 · 다시 누르면 취소 · 네모가 없는 코드는 그 자리를 누르면 읽어요':'사진이나 아래 목록에서 코드를 누르세요 · 다시 누르면 취소 · 네모가 없는 코드는 그 자리를 누르면 읽어요');
   else ocrHint('사진과 맞는지 보세요 · 0/O, 1/I, 5/S, 8/B를 특히 확인');
 }
 async function readPhoto(file){
   const run=++ocrRun;ocrBusy=true;
   if(ocrUrl){URL.revokeObjectURL(ocrUrl);ocrUrl=''}
-  $('ocr').hidden=false;$('ocrChips').innerHTML='';ocrHint('');$('fix').hidden=true;fixAt=-1;$('ocrGo').hidden=true;$('ocrImg').hidden=true;
+  $('ocr').hidden=false;$('ocrChips').innerHTML='';ocrHint('');$('fix').hidden=true;fixAt=-1;$('ocrGo').hidden=true;$('ocrPh').hidden=true;$('ocrBoxes').innerHTML='';sel=[];ocrCur=-1;tapAt=null;$('ocrNone').hidden=true;
   ocrSt('사진 준비 중…');ocrProg(0);
   $('ocr').scrollIntoView({behavior:'smooth',block:'nearest'});
   try{
     const jpg=await toJpeg(file);
     if(run!==ocrRun)return;
-    ocrUrl=URL.createObjectURL(jpg);$('ocrImg').src=ocrUrl;$('ocrImg').hidden=false;
+    ocrJpg=jpg;ocrUrl=URL.createObjectURL(jpg);$('ocrImg').src=ocrUrl;$('ocrPh').hidden=false;
     ocrSt(ocrW?'글자 읽는 중…':'읽을 준비 중… (처음엔 몇 초 걸려요)');
     const w=await Promise.race([ocrWorker(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),30000))]);
     if(run!==ocrRun)return;
@@ -503,10 +527,10 @@ async function readPhoto(file){
     const list=candidates(data);
     if(!list.length){
       ocrSt('코드를 찾지 못했어요');
-      ocrHint('코드가 화면 가운데에 크게, 흔들리지 않게 다시 찍어 보세요. 코드 칸을 길게 누르고 \'텍스트 스캔\'을 눌러 읽을 수도 있어요.');
+      ocrHint('사진에서 코드가 있는 곳을 손가락으로 누르면 그 부분만 다시 읽어요. 안 되면 코드를 크게, 흔들리지 않게 다시 찍어 보세요.');
     }else{
-      ocrSt(list.length===1?'이 코드를 읽었어요':'읽은 코드 '+list.length+'개 · 맞는 것을 누르세요 (여러 개 가능)');
-      sel=list.map(c=>({code:c,on:false}));ocrCur=-1;
+      ocrSt(list.length===1?'이 코드를 읽었어요':'사진에서 쓸 코드를 누르세요 (여러 개 가능)');
+      sel=list.map(c=>({code:c.code,box:c.box,on:false}));ocrCur=-1;
       if(list.length===1){sel[0].on=true;setCur(0)}
       else setCur(-1);
     }
@@ -519,6 +543,49 @@ async function readPhoto(file){
     if(run===ocrRun){ocrBusy=false;ocrProg(null);ocrRelease()}
   }
 }
+$('ocrBoxes').onclick=e=>{
+  const b=e.target.closest('[data-i]');
+  if(b){const i=+b.dataset.i,o=sel[i];if(!o)return;
+    if(!o.on){o.on=true;setCur(i)}
+    else{o.on=false;setCur(ocrCur===i?sel.findIndex(x=>x.on):ocrCur)}
+    return}
+  /* 네모 밖을 누르면: 그 자리 주변만 잘라서 다시 읽기 */
+  if(!ocrJpg||ocrBusy)return;
+  const r=$('ocrBoxes').getBoundingClientRect();
+  readAt((e.clientX-r.left)/r.width*ocrDim.w,(e.clientY-r.top)/r.height*ocrDim.h);
+};
+async function readAt(x,y){
+  const run=ocrRun;ocrBusy=true;tapAt={x,y};renderBoxes();
+  const keep=$('ocrSt').textContent;ocrSt('누른 곳 읽는 중…');
+  try{
+    const W=ocrDim.w,H=ocrDim.h;
+    const cw=Math.round(Math.min(W,Math.max(W*.9,400))),ch=Math.round(Math.min(H,Math.max(H*.14,160)));
+    const cx=Math.round(Math.min(Math.max(0,x-cw/2),W-cw)),cy=Math.round(Math.min(Math.max(0,y-ch/2),H-ch));
+    const src=await createImageBitmap(ocrJpg);
+    const c=document.createElement('canvas');c.width=cw;c.height=ch;
+    c.getContext('2d').drawImage(src,cx,cy,cw,ch,0,0,cw,ch);src.close&&src.close();
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));c.width=c.height=0;
+    const w=await Promise.race([ocrWorker(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),30000))]);
+    if(run!==ocrRun)return;
+    const {data}=await w.recognize(blob,{},{text:true,blocks:true});
+    if(run!==ocrRun)return;
+    /* 누른 자리에 가장 가까운 코드 하나 */
+    const d=c=>c.box?Math.hypot(Math.max(c.box.x0-x,0,x-c.box.x1),Math.max(c.box.y0-y,0,y-c.box.y1)*3):1e9;
+    const got=candidates(data,{x:cx,y:cy}).sort((a,b)=>d(a)-d(b))[0];
+    tapAt=null;
+    if(!got){ocrSt(keep);renderBoxes();ocrHint('누른 곳에서 코드를 못 찾았어요 · 코드 글자 위를 정확히 눌러 보세요');return}
+    let i=sel.findIndex(o=>o.code===got.code);
+    if(i<0){sel.push({code:got.code,box:got.box,on:true});i=sel.length-1}else{sel[i].on=true;if(!sel[i].box)sel[i].box=got.box}
+    ocrSt('사진에서 쓸 코드를 누르세요 (여러 개 가능)');
+    setCur(i);
+  }catch(err){
+    if(run!==ocrRun)return;
+    tapAt=null;ocrSt(keep);renderBoxes();ocrHint('누른 곳을 읽지 못했어요 · 다시 눌러 보세요');
+  }finally{
+    if(run===ocrRun){ocrBusy=false;ocrProg(null);ocrRelease()}
+  }
+}
+$('ocrNone').onclick=()=>{sel.forEach(o=>o.on=false);setCur(-1)};
 $('ocrChips').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,o=sel[i];if(!o)return;
   if(!o.on){o.on=true;setCur(i)}else if(ocrCur!==i)setCur(i);else{o.on=false;setCur(sel.findIndex(x=>x.on))}};
 
