@@ -163,6 +163,9 @@ section{padding-top:8px}
 .bc input:focus{outline:0;border-bottom-color:#111}
 .bc input::placeholder{color:#b0b0aa;font-weight:400;font-size:15px}
 .bc .x{flex:none;width:44px;color:#77776f;font-size:24px;font-weight:300}
+.bc .sv{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #d6d6d0;color:#111;font-size:14px;font-weight:600}
+.bc .sv[disabled]{border-color:transparent;color:#77776f;font-weight:500;cursor:default}
+.hd .acts{display:flex;gap:14px}
 .bc .x:hover{color:#111}
 .bc .tap{display:block;width:100%;padding:8px 0 0;border-radius:8px;background:#fff;color:#111;font-weight:400}
 .bc svg{display:block;margin:0 auto}
@@ -174,7 +177,7 @@ section{padding-top:8px}
 .empty{border:1px dashed var(--line);border-radius:16px;padding:22px 20px;text-align:center;color:var(--mute);font-size:15px}
 </style>
 <section id="onSec">
-  <div class="hd"><span id="onH" class="sub">띄운 바코드</span><button id="clearOn">모두 내리기</button></div>
+  <div class="hd"><span id="onH" class="sub">띄운 바코드</span><span class="acts"><button id="saveAll" hidden>모두 목록에 저장</button><button id="clearOn">모두 내리기</button></span></div>
   <div id="cards" class="cards"></div>
 </section>
 
@@ -363,11 +366,20 @@ function showNew(list){
   return dup;
 }
 function metaHtml(o){return (o.memo&&o.name&&o.memo!==o.name?`<span>${esc(o.name)}</span>`:'')+`<span class="cd mono">${esc(o.code)}</span>`}
+/* 띄운 바코드를 목록에 저장: 이름이 없으면 코드를 이름으로. 같은 코드가 이미 목록에 있으면 그 항목과 연결만 */
+const inList=o=>!!(o.ref&&byId(o.ref))||S.items.some(p=>p.code===o.code);
+function toList(o){
+  let p=S.items.find(x=>x.code===o.code);
+  if(!p){p={id:uid(),name:(label(o)||o.code).trim(),code:o.code};S.items.push(p)}
+  o.ref=p.id;if(!o.name)o.name=p.name;
+  return p;
+}
 function renderOn(){
   const on=S.on;
   $('onH').textContent='띄운 바코드'+(on.length?' · '+on.length:'');
   $('clearOn').hidden=!on.length;
-  $('cards').innerHTML=on.length?on.map((o,i)=>`<div class="bc${fresh(o)?'':' old'}"><div class="top"><input data-memo="${esc(o.id)}" value="${esc(label(o))}" placeholder="이름 없음" aria-label="이름"><span class="age"${fresh(o)?' hidden':''}>지난 근무</span><button class="x" data-off="${esc(o.id)}" aria-label="내리기">×</button></div><button class="tap" data-i="${i}" aria-label="${esc(label(o)||o.code)} 바코드 크게 보기"><svg data-c="${esc(o.code)}"></svg><span class="meta">${metaHtml(o)}</span></button><p class="warn" hidden>코드가 길어요 · 크게 보면 세로로 돌려서 보여 줘요</p></div>`).join('')
+  $('saveAll').hidden=on.filter(o=>!inList(o)).length<2;
+  $('cards').innerHTML=on.length?on.map((o,i)=>`<div class="bc${fresh(o)?'':' old'}"><div class="top"><input data-memo="${esc(o.id)}" value="${esc(label(o))}" placeholder="이름 없음" aria-label="이름"><span class="age"${fresh(o)?' hidden':''}>지난 근무</span>${inList(o)?`<button class="sv" disabled aria-label="목록에 저장됨">✓ 목록</button>`:`<button class="sv" data-save="${esc(o.id)}" aria-label="${esc(label(o)||o.code)} 목록에 저장">저장</button>`}<button class="x" data-off="${esc(o.id)}" aria-label="내리기">×</button></div><button class="tap" data-i="${i}" aria-label="${esc(label(o)||o.code)} 바코드 크게 보기"><svg data-c="${esc(o.code)}"></svg><span class="meta">${metaHtml(o)}</span></button><p class="warn" hidden>코드가 길어요 · 크게 보면 세로로 돌려서 보여 줘요</p></div>`).join('')
     :`<div class="empty">위에 코드를 입력하거나, 목록에서 항목을 누르세요</div>`;
   const avail=Math.max(120,$('cards').clientWidth-32);
   $('cards').querySelectorAll('svg').forEach(s=>{drawBar(s,s.dataset.c,avail,96);const b=s.closest('.bc');if(b&&s.isConnected&&thin(s))b.querySelector('.warn').hidden=false});
@@ -730,15 +742,17 @@ $('lst').onclick=e=>{
     const id=d.dataset.del;S.items=S.items.filter(x=>x.id!==id);S.del.push(id);S.del=S.del.slice(-300);save();renderAll()}
 };
 $('editBtn').onclick=()=>{const on=$('lst').classList.toggle('edit');$('editBtn').textContent=on?'완료':'편집'};
-$('cards').oninput=e=>{const id=e.target.dataset.memo;if(!id)return;const o=S.on.find(x=>x.id===id);if(o){o.memo=e.target.value.trim()?e.target.value:'';save(true)}};
+$('cards').oninput=e=>{const id=e.target.dataset.memo;if(!id)return;const o=S.on.find(x=>x.id===id);if(o){o.memo=e.target.value.trim()?e.target.value:'';const p=o.ref&&byId(o.ref);if(p&&o.memo.trim()){p.name=o.memo.trim();sorted=null;cancelAnimationFrame(qT);qT=requestAnimationFrame(renderList)}save(true)}};
 $('cards').addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')focusHold=true});
 $('cards').addEventListener('focusout',e=>{if(e.target.tagName!=='INPUT')return;focusHold=false;flush();
   setTimeout(()=>{if(pending&&!focusHold){pending=false;renderAll()}else{const b=e.target.closest('.bc'),o=S.on.find(x=>x.id===e.target.dataset.memo);const m=b&&b.querySelector('.meta');if(m&&o)m.innerHTML=metaHtml(o)}},0)});
 $('cards').onclick=e=>{
+  const sv=e.target.closest('[data-save]');if(sv){const o=S.on.find(x=>x.id===sv.dataset.save);if(o){flush();toList(o);save();renderOn();renderList();$('mMsg').textContent=''}return}
   const off=e.target.closest('[data-off]');if(off){S.on=S.on.filter(o=>o.id!==off.dataset.off);save();renderOn();renderList();return}
   const tp=e.target.closest('.tap');if(tp)openFs(+tp.dataset.i);
 };
 let qT=0;$('q').oninput=()=>{cancelAnimationFrame(qT);qT=requestAnimationFrame(renderList)};
+$('saveAll').onclick=()=>{flush();let n=0;for(const o of S.on)if(!inList(o)){toList(o);n++}save();renderOn();renderList()};
 $('clearOn').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 모두 내림';setTimeout(()=>{b.dataset.sure='';b.textContent='모두 내리기'},3000);return}
   b.dataset.sure='';b.textContent='모두 내리기';S.on=[];save();renderOn();renderList()};
 $('autoFs').checked=pref.autoFs!==false;$('autoFs').onchange=e=>{pref.autoFs=e.target.checked;savePref()};
