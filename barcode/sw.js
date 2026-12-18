@@ -1,6 +1,6 @@
 // 바코드 오프라인 앱: 한 번 열면 파일을 폰에 보관해 인터넷 없이도 열림.
 // 인터넷이 될 때는 뒤에서 새 버전을 받아 두고, 앱에 "새 버전 있음"을 알림.
-const CACHE = 'barcode-v7';
+const CACHE = 'barcode-v8';
 const FILES = ['./index.html', './JsBarcode.all.min.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 // 사진 글자 읽기 도구 (크고 바뀌지 않는 파일): 따로 보관하고, 한 번 받으면 다시 받지 않음.
@@ -12,9 +12,9 @@ const OCR_CORES = ['tesseract-core-simd-lstm.wasm.js', 'tesseract-core-lstm.wasm
 const isOcr = url => url.pathname.includes('/ocr/');
 
 self.addEventListener('install', e => {
-  // 브라우저의 HTTP 캐시(최대 10분)를 건너뛰고 서버에서 바로 받음
+  // 서버에 바뀌었는지 물어보고 받음 (안 바뀐 파일은 다시 받지 않음)
   e.waitUntil(caches.open(CACHE)
-    .then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))
+    .then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'no-cache' }))))
     .then(() => self.skipWaiting()));
 });
 
@@ -48,9 +48,12 @@ async function warmOcr(core) {
   }
   await tell({ ocrWarm: have, of: list.length, done: have === list.length, failed });
 }
+let pendingUpdate = false;
 self.addEventListener('message', e => {
   const core = e.data && e.data.warmOcr;
   if (!core) return;
+  // 페이지가 막 열려 알림을 못 받았을 수 있으니, 준비 신호를 받으면 한 번 더 알려 줌
+  if (pendingUpdate && e.source) { pendingUpdate = false; e.source.postMessage({ updated: true }); }
   if (!warming) warming = warmOcr(core).finally(() => { warming = null; });
   e.waitUntil(warming);
 });
@@ -85,7 +88,12 @@ self.addEventListener('fetch', e => {
     caches.open(CACHE).then(async c => {
       const hit = await c.match(key);
       const net = fetch(nav ? key : req, { cache: 'no-cache' }).then(res => {
-        if (res && res.ok) c.put(key, res.clone());
+        if (res && res.ok) {
+          // 화면 파일이 바뀌었으면 앱에 "새 버전 있음" 알림 (sw.js가 그대로인 배포도 알 수 있게)
+          const tag = r => r && (r.headers.get('etag') || r.headers.get('last-modified'));
+          if (nav && hit && tag(res) && tag(res) !== tag(hit)) { pendingUpdate = true; setTimeout(() => { if (pendingUpdate) { pendingUpdate = false; tell({ updated: true }); } }, 3000); }
+          c.put(key, res.clone());
+        }
         return res;
       }).catch(() => undefined);
       if (hit) { e.waitUntil(net); return hit; }
