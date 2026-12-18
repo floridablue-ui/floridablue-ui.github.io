@@ -1,6 +1,6 @@
 // 바코드 오프라인 앱: 한 번 열면 파일을 폰에 보관해 인터넷 없이도 열림.
 // 인터넷이 될 때는 뒤에서 새 버전을 받아 두고, 앱에 "새 버전 있음"을 알림.
-const CACHE = 'barcode-v9';
+const CACHE = 'barcode-v10';
 const FILES = ['./index.html', './JsBarcode.all.min.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 // 사진 글자 읽기 도구 (크고 바뀌지 않는 파일): 따로 보관하고, 한 번 받으면 다시 받지 않음.

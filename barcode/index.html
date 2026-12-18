@@ -207,7 +207,16 @@ textarea{min-height:130px;resize:vertical}
 .row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:12px}
 #add{width:100%}
 #wipe{color:#d33;margin-top:12px}
-#copy{border:1px solid var(--line);padding:0 16px;border-radius:999px;color:var(--ink)}
+#bkGo{width:100%;margin-top:4px}
+#bkInfo{margin:8px 2px 0}
+#bkNag{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:6px 6px 6px 14px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:14px}
+#bkNag[hidden]{display:none}
+#bkNag button{min-height:36px;padding:0 14px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px}
+.snaps{list-style:none;margin:6px 0 0;padding:0}
+.snaps li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:14px;box-shadow:inset 0 -1px var(--line)}
+.snaps button{font-size:14px;color:var(--ink)}
+#fileGo{color:var(--ink)}
+h3.sub{margin:18px 2px 0;font-size:13px;font-weight:600}
 .msg{font-size:13px;color:var(--ink);min-height:20px;margin:8px 2px;white-space:pre-line}
 label.hint{display:block;margin:12px 2px 6px}
 .tg{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:8px;font-size:15px}
@@ -220,22 +229,29 @@ label.hint{display:block;margin:12px 2px 6px}
     <ul id="lst" class="lst"></ul>
   </div>
   <p id="listEmpty" class="hint" hidden>자주 쓰는 코드를 목록으로 넣어 두면 눌러서 바로 띄울 수 있어요.</p>
+  <p id="bkNag" hidden><span>백업 안 한 목록이 있어요</span><button type="button" id="bkNow">백업</button></p>
   <details id="addBox">
-    <summary>목록 붙여넣기</summary>
-    <textarea id="paste" placeholder="한 줄에 하나씩&#10;홍길동 38393939&#10;김철수 AB12345"></textarea>
-    <p class="hint">이름 뒤에 띄어쓰기·쉼표·탭을 두고 코드를 적어 주세요. 대소문자는 입력한 그대로 씁니다.</p>
-    <div class="row"><button id="add" class="pri">목록에 추가</button></div>
+    <summary>목록 추가 · 불러오기</summary>
+    <textarea id="paste" placeholder="한 줄에 하나씩&#10;홍길동 38393939&#10;김철수 AB12345&#10;메모에 백업한 글을 그대로 붙여넣어도 돼요"></textarea>
+    <p class="hint">이름 뒤에 띄어쓰기를 두고 코드를 적어 주세요. 이미 있는 코드는 건너뜁니다.</p>
+    <label class="tg"><input type="checkbox" id="replace"> 지금 목록을 지우고 이걸로 바꾸기</label>
+    <div class="row"><button id="add" class="pri">목록에 넣기</button><button type="button" id="fileGo">파일에서 불러오기</button></div>
+    <input type="file" id="fileIn" accept=".txt,text/plain" hidden>
     <p id="msg" class="msg" aria-live="polite"></p>
   </details>
   <details id="setBox">
-    <summary>설정 · 백업</summary>
+    <summary>백업 · 되돌리기 · 설정</summary>
+    <button type="button" id="bkGo" class="pri">백업하기 (메모·파일로)</button>
+    <p id="bkInfo" class="hint"></p>
+    <p id="msg2" class="msg" aria-live="polite"></p>
+    <h3 class="sub">되돌리기</h3>
+    <p class="hint" id="snapHint">목록이 바뀔 때마다 바뀌기 전 모습을 폰 안에 10개까지 자동으로 남겨요.</p>
+    <ul id="snaps" class="snaps"></ul>
+    <h3 class="sub">설정</h3>
     <label for="fmt" class="hint">바코드 형식</label>
     <select id="fmt"><option value="CODE128">Code 128</option><option value="CODE39">Code 39</option></select>
     <label class="tg"><input type="checkbox" id="autoFs"> 만들면 바로 크게 보기</label>
-    <div class="row"><button id="copy">목록 복사 (백업)</button></div>
     <button id="wipe">목록 전체 삭제</button>
-    <p class="hint">목록은 이 폰에만 저장됩니다. 가끔 복사해서 메모 앱에 백업해 두세요. 백업한 글을 '목록 붙여넣기'에 다시 넣으면 그대로 복구됩니다.</p>
-    <p id="msg2" class="msg" aria-live="polite"></p>
   </details>
 </section>
 </main>
@@ -303,9 +319,9 @@ function norm(r){
     let id=String(o.code==null?uid():(o.id||uid()));if(oseen.has(id))id=uid();oseen.add(id);
     on.push({id,ref:ref?String(ref):'',name:String(name||''),code:String(code),memo:String(o.memo||''),at:+o.at||0});
   }
-  return {items,on,del:(Array.isArray(r.del)?r.del.map(String):[]).slice(-300),fmt:FMTS.includes(r.fmt)?r.fmt:'CODE128',t:+r.t||0};
+  return {items,on,del:(Array.isArray(r.del)?r.del.map(String):[]).slice(-300),fmt:FMTS.includes(r.fmt)?r.fmt:'CODE128',t:+r.t||0,bk:+r.bk||0,chg:+r.chg||0};
 }
-let S={items:[],on:[],del:[],fmt:'CODE128',t:0};
+let S={items:[],on:[],del:[],fmt:'CODE128',t:0,bk:0,chg:0};
 try{const r=norm(JSON.parse(localStorage.getItem(KEY)||'null'));if(r)S=r}catch(e){}
 let pref={rot:false,tip:false,autoFs:true};
 try{Object.assign(pref,JSON.parse(localStorage.getItem(PREF)||'{}'))}catch(e){}
@@ -318,6 +334,19 @@ function local(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('syn
 function save(later){S.t=Date.now();clearTimeout(timer);timer=0;if(later)timer=setTimeout(()=>{timer=0;local()},300);else local()}
 function flush(){if(timer){clearTimeout(timer);timer=0;local()}}
 const byId=id=>S.items.find(p=>p.id===id);
+/* ── 되돌리기: 목록이 바뀌기 직전 모습을 폰 안에 10개까지 (2분 안의 연속 변경은 하나로) ── */
+const SNAP='shiftBarcode.snaps';
+const snaps=()=>{try{const a=JSON.parse(localStorage.getItem(SNAP)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+function snap(force){
+  if(!S.items.length)return;
+  const a=snaps(),now=Date.now(),s=S.items.map(p=>[p.name,p.code]),last=a[a.length-1];
+  if(last&&JSON.stringify(last.s)===JSON.stringify(s))return;
+  if(!force&&last&&now-last.t<120000)return;
+  a.push({t:now,s});
+  try{localStorage.setItem(SNAP,JSON.stringify(a.slice(-10)))}catch(e){}
+}
+/* 목록을 바꾸기 전에 부르고(before), 바꾼 뒤 변경 시각을 남김 */
+function listEdit(fn){snap();fn();S.chg=Date.now();sorted=null}
 const enc=code=>S.fmt==='CODE39'?code.toUpperCase():code;
 
 /* ── 바코드: 한 칸(모듈)이 화면 픽셀 정수배가 되도록 폭을 맞춤 ── */
@@ -370,7 +399,7 @@ function metaHtml(o){return (o.memo&&o.name&&o.memo!==o.name?`<span>${esc(o.name
 const inList=o=>!!(o.ref&&byId(o.ref))||S.items.some(p=>p.code===o.code);
 function toList(o){
   let p=S.items.find(x=>x.code===o.code);
-  if(!p){p={id:uid(),name:(label(o)||o.code).trim(),code:o.code};S.items.push(p)}
+  if(!p){p={id:uid(),name:(label(o)||o.code).trim(),code:o.code};listEdit(()=>S.items.push(p))}
   o.ref=p.id;if(!o.name)o.name=p.name;
   return p;
 }
@@ -397,7 +426,7 @@ function renderList(){
   $('lst').innerHTML=(l.length?l.map(p=>`<li><button class="it" data-tog="${esc(p.id)}" aria-pressed="${onRefs.has(p.id)}"><b>${esc(p.name)}</b><span class="mono">${esc(p.code)}</span></button><button class="del" data-del="${esc(p.id)}" aria-label="${esc(p.name)} 삭제">삭제</button></li>`).join('')
     :`<li class="no">찾는 항목이 없어요</li>`)+(all.length>l.length?`<li class="no">${all.length-l.length}개 더 있어요 · 검색해서 찾으세요</li>`:'');
 }
-function renderAll(){$('fmt').value=S.fmt;renderOn();renderList()}
+function renderAll(){$('fmt').value=S.fmt;renderOn();renderList();renderBk()}
 
 /* ── 직접 입력 ── */
 $('mk').addEventListener('submit',e=>{
@@ -708,27 +737,81 @@ const RE=/^(.*?[^\s,;:|\/-])(?:[\s,;:|\/-]+|(?<=[^\x00-\x7F]))([A-Za-z0-9][A-Za-
 function parse(text){
   const rows=[],bad=[];
   for(let line of text.split(/\r?\n/)){
-    line=line.normalize('NFKC').trim();if(!line)continue;
+    line=line.normalize('NFKC').trim();if(!line||line[0]==='#')continue;
     const m=line.match(RE);
     if(m&&/[0-9]/.test(m[2]))rows.push({name:m[1].trim(),code:m[2]});else bad.push(line);
   }
   return {rows,bad};
 }
-$('add').onclick=()=>{
-  const {rows,bad}=parse($('paste').value);
-  if(!rows.length){$('msg').textContent='읽을 수 있는 줄이 없어요. "이름 코드" 형태로 넣어 주세요.';return}
+/* 목록에 넣기 / 불러오기: 기본은 합치기(같은 코드는 건너뜀), 선택하면 통째로 바꾸기 */
+function importText(text){
+  const {rows,bad}=parse(text);
+  if(!rows.length){$('msg').textContent='읽을 수 있는 줄이 없어요. "이름 코드" 형태로 넣어 주세요.';return false}
+  const replace=$('replace').checked;
   let a=0,same=0;const dup=[];
-  for(const r of rows){
-    if(S.items.some(p=>p.name===r.name&&p.code===r.code)){same++;continue}
-    if(S.items.some(p=>p.name===r.name))dup.push(r.name);
-    S.items.push({id:uid(),...r});a++;
-  }
-  let t=`${a}개 추가됨`;
-  if(same)t+=` · 이미 있는 ${same}개는 건너뜀`;
-  if(dup.length)t+=`\n같은 이름이 이미 있어 따로 추가: ${[...new Set(dup)].join(', ')}\n예전 코드가 필요 없으면 편집에서 지워 주세요.`;
+  if(replace&&S.items.length)snap(true);
+  listEdit(()=>{
+    if(replace){S.del=[...S.del,...S.items.map(p=>p.id)].slice(-300);S.items=[]}
+    for(const r of rows){
+      if(S.items.some(p=>p.code===r.code)){same++;continue}
+      if(S.items.some(p=>p.name===r.name))dup.push(r.name);
+      S.items.push({id:uid(),...r});a++;
+    }
+  });
+  let t=(replace?`목록을 ${a}개로 바꿨어요`:`${a}개 넣었어요`);
+  if(same)t+=` · 이미 있는 코드 ${same}개는 건너뜀`;
+  if(dup.length)t+=`\n같은 이름이 이미 있어 따로 넣음: ${[...new Set(dup)].join(', ')}`;
   if(bad.length)t+=`\n못 읽은 ${bad.length}줄은 입력칸에 남겨 두었어요.`;
-  $('paste').value=bad.join('\n');$('msg').textContent=t;
-  save();renderAll();
+  if(replace)t+=`\n예전 목록은 '되돌리기'에서 살릴 수 있어요.`;
+  $('paste').value=bad.join('\n');$('msg').textContent=t;$('replace').checked=false;
+  save();renderAll();return true;
+}
+$('add').onclick=()=>importText($('paste').value);
+$('fileGo').onclick=()=>{$('fileIn').value='';$('fileIn').click()};
+$('fileIn').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+  if(f.size>2e6){$('msg').textContent='파일이 너무 커요. 바코드 백업 파일을 골라 주세요.';return}
+  try{importText(await f.text())}catch(err){$('msg').textContent='파일을 읽지 못했어요.'}};
+/* ── 백업: iPhone 공유 창을 열어 메모·파일(iCloud)로 바로 저장 ── */
+const pad2=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const when=t=>{const d=new Date(t);return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+pad2(d.getHours())+':'+pad2(d.getMinutes())};
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'방금':m<60?m+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'};
+function backupText(){const d=new Date();return '# 바코드 목록 백업 · '+ymd(d)+' '+pad2(d.getHours())+':'+pad2(d.getMinutes())+' · '+S.items.length+'개\n# 불러오기: 앱의 \'목록 추가 · 불러오기\'에 이 글을 그대로 붙여넣기\n'+S.items.map(p=>p.name+' '+p.code).join('\n')+'\n'}
+function backed(how){S.bk=Date.now();save();renderBk();$('msg2').textContent=how}
+async function backup(){
+  if(!S.items.length){$('msg2').textContent='목록이 비어 있어요.';return}
+  flush();const text=backupText();
+  const file=new File([text],'바코드 백업 '+ymd(new Date())+'.txt',{type:'text/plain'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],text,title:'바코드 목록 백업'});
+    else if(navigator.share)await navigator.share({text,title:'바코드 목록 백업'});
+    else throw new Error('noshare');
+    backed('백업했어요 · 메모나 파일에서 확인해 보세요');
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    try{await navigator.clipboard.writeText(text);backed('복사했어요 · 메모 앱에 붙여넣으면 백업이 돼요')}
+    catch(e2){$('paste').value=text;$('addBox').open=true;$('msg2').textContent='위 입력칸에 백업 글을 넣어 두었어요 · 길게 눌러 복사해 메모에 붙여넣으세요'}
+  }
+}
+$('bkGo').onclick=backup;$('bkNow').onclick=()=>{$('setBox').open=true;backup()};
+/* 백업 상태와 되돌리기 목록 */
+function renderBk(){
+  const n=S.items.length,dirty=n&&S.chg>S.bk;
+  $('bkInfo').textContent=S.bk?'마지막 백업: '+ago(S.bk)+(dirty?' · 그 뒤로 목록이 바뀌었어요':''):'아직 백업한 적이 없어요';
+  $('bkNag').hidden=!(dirty&&(S.bk?Date.now()-S.bk>3*864e5:n>=3));
+  const a=snaps().slice().reverse();
+  $('snapHint').hidden=!!a.length;
+  $('snaps').innerHTML=a.map(x=>`<li><span>${esc(when(x.t))} · ${x.s.length}개</span><button type="button" data-snap="${x.t}">되돌리기</button></li>`).join('');
+}
+$('snaps').onclick=e=>{const b=e.target.closest('[data-snap]');if(!b)return;
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 되돌림';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='되돌리기'}},3000);return}
+  const x=snaps().find(s=>String(s.t)===b.dataset.snap);if(!x)return;
+  snap(true);
+  const keep=new Map(S.items.map(p=>[p.code,p.id]));
+  S.del=[...S.del,...S.items.map(p=>p.id)].slice(-300);
+  S.items=x.s.map(([name,code])=>({id:keep.get(code)||uid(),name:String(name),code:String(code)}));
+  S.chg=Date.now();sorted=null;save();renderAll();
+  $('msg2').textContent=when(x.t)+' 목록('+x.s.length+'개)으로 되돌렸어요';
 };
 
 /* ── 목록·카드 조작 ── */
@@ -739,10 +822,10 @@ $('lst').onclick=e=>{
     else showNew([{id:uid(),ref:id,name:p.name,code:p.code,memo:''}]);
     return}
   if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='정말?';setTimeout(()=>{if(d.isConnected){d.dataset.sure='';d.textContent='삭제'}},3000);return}
-    const id=d.dataset.del;S.items=S.items.filter(x=>x.id!==id);S.del.push(id);S.del=S.del.slice(-300);save();renderAll()}
+    const id=d.dataset.del;listEdit(()=>{S.items=S.items.filter(x=>x.id!==id)});S.del.push(id);S.del=S.del.slice(-300);save();renderAll()}
 };
 $('editBtn').onclick=()=>{const on=$('lst').classList.toggle('edit');$('editBtn').textContent=on?'완료':'편집'};
-$('cards').oninput=e=>{const id=e.target.dataset.memo;if(!id)return;const o=S.on.find(x=>x.id===id);if(o){o.memo=e.target.value.trim()?e.target.value:'';const p=o.ref&&byId(o.ref);if(p&&o.memo.trim()){p.name=o.memo.trim();sorted=null;cancelAnimationFrame(qT);qT=requestAnimationFrame(renderList)}save(true)}};
+$('cards').oninput=e=>{const id=e.target.dataset.memo;if(!id)return;const o=S.on.find(x=>x.id===id);if(o){o.memo=e.target.value.trim()?e.target.value:'';const p=o.ref&&byId(o.ref);if(p&&o.memo.trim()){p.name=o.memo.trim();S.chg=Date.now();sorted=null;cancelAnimationFrame(qT);qT=requestAnimationFrame(renderList)}save(true)}};
 $('cards').addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')focusHold=true});
 $('cards').addEventListener('focusout',e=>{if(e.target.tagName!=='INPUT')return;focusHold=false;flush();
   setTimeout(()=>{if(pending&&!focusHold){pending=false;renderAll()}else{const b=e.target.closest('.bc'),o=S.on.find(x=>x.id===e.target.dataset.memo);const m=b&&b.querySelector('.meta');if(m&&o)m.innerHTML=metaHtml(o)}},0)});
@@ -757,11 +840,8 @@ $('clearOn').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.data
   b.dataset.sure='';b.textContent='모두 내리기';S.on=[];save();renderOn();renderList()};
 $('autoFs').checked=pref.autoFs!==false;$('autoFs').onchange=e=>{pref.autoFs=e.target.checked;savePref()};
 $('fmt').onchange=()=>{S.fmt=FMTS.includes($('fmt').value)?$('fmt').value:'CODE128';save();renderAll()};
-$('copy').onclick=async()=>{const t=S.items.map(p=>p.name+' '+p.code).join('\n');
-  if(!t){$('msg2').textContent='목록이 비어 있어요.';return}
-  try{await navigator.clipboard.writeText(t);$('msg2').textContent='복사했어요. 메모 앱에 붙여 두면 백업이 됩니다.'}catch(e){$('paste').value=t;$('addBox').open=true;$('msg2').textContent='위 붙여넣기 칸에 목록을 넣어 두었어요. 길게 눌러 복사하세요.'}};
 $('wipe').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 목록 전체 삭제';setTimeout(()=>{b.dataset.sure='';b.textContent='목록 전체 삭제'},3000);return}
-  S.del=[...S.del,...S.items.map(p=>p.id)].slice(-300);S.items=[];save();b.dataset.sure='';b.textContent='목록 전체 삭제';$('msg2').textContent='목록을 모두 지웠어요';renderAll()};
+  snap(true);S.del=[...S.del,...S.items.map(p=>p.id)].slice(-300);S.items=[];S.chg=Date.now();sorted=null;save();b.dataset.sure='';b.textContent='목록 전체 삭제';$('msg2').textContent='목록을 모두 지웠어요 · 되돌리기에서 살릴 수 있어요';renderAll()};
 
 /* ── 전체화면 ── */
 let wake=null,fsOpen=false,lastFocus=null,useHist=false,tipT=0;
