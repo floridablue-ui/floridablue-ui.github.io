@@ -58,6 +58,19 @@ h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
 .chips button[aria-pressed=true]{background:var(--ac);color:var(--acink)}
 #ocr .hint{margin-top:10px}
 #ocr .row{margin-top:8px;gap:8px}
+#fix{margin-top:12px;padding-top:10px;box-shadow:inset 0 1px var(--line)}
+#fix[hidden],#pick[hidden]{display:none}
+#fix .fl{font-size:13px;color:var(--mute);margin:0 2px 8px}
+.tiles{display:flex;flex-wrap:wrap;gap:4px}
+.tiles button{min-width:34px;min-height:46px;padding:0 4px;border-radius:8px;background:light-dark(#f0f0ec,#232326);color:var(--ink);font-size:22px;font-weight:600}
+.tiles button[aria-pressed=true]{background:var(--ac);color:var(--acink)}
+.tiles button.ch{box-shadow:inset 0 -3px #2a7de1}
+#pick{margin-top:10px;background:light-dark(#f6f6f3,#1f1f22);border-radius:12px;padding:10px}
+#pick .pl{font-size:13px;color:var(--mute);margin:0 2px 8px}
+#pick .opts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#pick .opts button{min-width:48px;min-height:48px;padding:0 10px;border-radius:10px;background:var(--card);color:var(--ink);font-size:22px;font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}
+#pick .opts button.del{font-size:14px;color:#d33}
+#pick input{width:84px;min-height:48px;border:0;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:0 10px;font-size:20px;text-align:center}
 #ocr .row button{font-size:14px}
 .mk #mName{font-size:16px;box-shadow:inset 0 1px var(--line);border-radius:0}
 .mk input:focus{outline:0;background:light-dark(#f4f4f1,#202023)}
@@ -80,6 +93,14 @@ h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
     <div class="ohd"><span id="ocrSt" class="ost"></span><button type="button" id="ocrX" aria-label="사진 읽기 닫기">×</button></div>
     <img id="ocrImg" alt="찍은 사진" hidden>
     <div id="ocrChips" class="chips"></div>
+    <div id="fix" hidden>
+      <p class="fl">한 글자만 틀렸으면 그 글자를 눌러 바꾸세요</p>
+      <div id="tiles" class="tiles" role="group" aria-label="코드 글자"></div>
+      <div id="pick" hidden>
+        <p id="pickL" class="pl"></p>
+        <div id="pickO" class="opts"></div>
+      </div>
+    </div>
     <p id="ocrHint" class="hint" hidden></p>
     <div class="row"><button type="button" id="ocrAgain">다시 찍기</button><button type="button" id="ocrPick">앨범에서 고르기</button></div>
   </div>
@@ -323,7 +344,7 @@ function ocrWorker(){
 function ocrRelease(){clearTimeout(ocrIdle);ocrIdle=setTimeout(()=>{const p=ocrW;ocrW=null;p&&p.then(w=>w.terminate()).catch(()=>{})},90000)}
 let ocrBusy=false;
 const ocrSt=t=>{$('ocrSt').textContent=t};
-function ocrClose(){ocrRun++;ocrBusy=false;$('ocr').hidden=true;$('ocrChips').innerHTML='';$('ocrImg').hidden=true;if(ocrUrl){URL.revokeObjectURL(ocrUrl);ocrUrl=''}}
+function ocrClose(){ocrRun++;ocrBusy=false;$('ocr').hidden=true;$('ocrChips').innerHTML='';$('fix').hidden=true;$('pick').hidden=true;fixAt=-1;$('ocrImg').hidden=true;if(ocrUrl){URL.revokeObjectURL(ocrUrl);ocrUrl=''}}
 function ocrHint(t){$('ocrHint').textContent=t||'';$('ocrHint').hidden=!t}
 function shoot(pick){camBusy=true;ocrWorker().catch(()=>{});const i=$(pick?'picIn':'camIn');i.value='';i.click()}
 $('camBtn').onclick=()=>shoot(false);
@@ -368,15 +389,16 @@ function candidates(data){
   return [...out.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8).map(e=>e[0]);
 }
 function pickChip(code){
-  $('mCode').value=code;
+  $('mCode').value=code;changed.clear();fixAt=-1;
   $('ocrChips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.code===code));
   $('mMsg').textContent='';
   ocrHint('코드 칸에 넣었어요. 사진과 한 글자씩 맞는지 보고 만들기를 누르세요. 0과 O, 1과 I·l, 5와 S, 8과 B를 특히 확인하세요.');
+  renderFix();
 }
 async function readPhoto(file){
   const run=++ocrRun;ocrBusy=true;
   if(ocrUrl)URL.revokeObjectURL(ocrUrl);ocrUrl=URL.createObjectURL(file);
-  $('ocr').hidden=false;$('ocrChips').innerHTML='';ocrHint('');
+  $('ocr').hidden=false;$('ocrChips').innerHTML='';ocrHint('');$('fix').hidden=true;fixAt=-1;
   $('ocrImg').src=ocrUrl;$('ocrImg').hidden=false;
   ocrSt('사진 준비 중…');
   try{
@@ -408,6 +430,45 @@ async function readPhoto(file){
   }
 }
 $('ocrChips').onclick=e=>{const b=e.target.closest('[data-code]');if(b)pickChip(b.dataset.code)};
+
+/* ── 한 글자만 고치기: 코드를 글자 칸으로 보여 주고, 누른 칸만 바꿈 ── */
+const LOOK=['0OoDQ','1lIi7!','5Ss','8B','2Zz','6Gb','9gq','4A','Cc','Kk','Pp','Uu','Vv','Ww','Xx','Yy','Jj','Mm','Nn','Ee','Ff','Hh','Rr','Tt','-_','.,'];
+function alts(ch){
+  const set=[];const add=c=>{if(c!==ch&&!set.includes(c))set.push(c)};
+  for(const g of LOOK)if(g.includes(ch))for(const c of g)add(c);
+  if(ch.toLowerCase()!==ch.toUpperCase()){add(ch.toUpperCase());add(ch.toLowerCase())}
+  return set.slice(0,8);
+}
+let fixAt=-1;const changed=new Set();
+function renderFix(){
+  const v=$('mCode').value;
+  $('fix').hidden=$('ocr').hidden||!v||[...v].length>40;
+  if($('fix').hidden){fixAt=-1;$('pick').hidden=true;return}
+  const cs=[...v];if(fixAt>=cs.length)fixAt=-1;
+  $('tiles').innerHTML=cs.map((c,i)=>`<button type="button" class="mono${changed.has(i)?' ch':''}" data-at="${i}" aria-pressed="${i===fixAt}" aria-label="${i+1}번째 글자 ${esc(c)}">${c===' '?'␣':esc(c)}</button>`).join('');
+  if(fixAt<0){$('pick').hidden=true;return}
+  const ch=cs[fixAt];
+  $('pickL').textContent=(fixAt+1)+'번째 글자 '+ch+' →  바꿀 글자를 누르세요';
+  $('pickO').innerHTML=alts(ch).map(c=>`<button type="button" class="mono" data-to="${esc(c)}">${esc(c)}</button>`).join('')
+    +`<input id="pickIn" class="mono" placeholder="직접" aria-label="바꿀 글자 직접 입력" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="3" enterkeyhint="done">`
+    +`<button type="button" class="del" data-to="">지우기</button>`;
+  $('pick').hidden=false;
+}
+function replaceAt(i,to){
+  const cs=[...$('mCode').value];if(i<0||i>=cs.length)return;
+  cs.splice(i,1,...[...to]);$('mCode').value=cs.join('');
+  /* 바뀐 칸 표시: 글자 수가 달라지면 뒤쪽 표시는 지움 */
+  if([...to].length!==1){for(const k of [...changed])if(k>=i)changed.delete(k)}
+  if(to)changed.add(i);
+  fixAt=-1;$('mMsg').textContent='';
+  $('ocrChips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.code===$('mCode').value));
+  renderFix();
+}
+$('tiles').onclick=e=>{const b=e.target.closest('[data-at]');if(!b)return;const i=+b.dataset.at;fixAt=fixAt===i?-1:i;renderFix()};
+$('pickO').onclick=e=>{const b=e.target.closest('[data-to]');if(b)replaceAt(fixAt,b.dataset.to)};
+$('pickO').addEventListener('keydown',e=>{if(e.target.id==='pickIn'&&e.key==='Enter'){e.preventDefault();const t=e.target.value.normalize('NFKC').replace(/\s/g,'');if(t){e.target.blur();replaceAt(fixAt,t)}}});
+$('pickO').addEventListener('change',e=>{if(e.target.id!=='pickIn')return;const t=e.target.value.normalize('NFKC').replace(/\s/g,'');if(t&&fixAt>=0)replaceAt(fixAt,t)});
+$('mCode').addEventListener('input',()=>{changed.clear();fixAt=-1;renderFix()});
 
 /* ── 목록 읽기 ── */
 const RE=/^(.*?[^\s,;:|\/-])(?:[\s,;:|\/-]+|(?<=[^\x00-\x7F]))([A-Za-z0-9][A-Za-z0-9-]*)$/u;
