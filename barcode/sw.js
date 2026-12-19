@@ -1,7 +1,7 @@
 // 바코드 오프라인 앱: 한 번 열면 파일을 폰에 보관해 인터넷 없이도 열림.
 // 인터넷이 될 때는 뒤에서 새 버전을 받아 두고, 앱에 "새 버전 있음"을 알림.
-const CACHE = 'barcode-v15';
-const FILES = ['./index.html', './JsBarcode.all.min.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'barcode-v16';
+const FILES = ['./index.html', './JsBarcode.all.min.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './scan/zxing.js', './scan/zxing_reader.wasm'];
 
 self.addEventListener('install', e => {
   // 서버에 바뀌었는지 물어보고 받음 (안 바뀐 파일은 다시 받지 않음)
