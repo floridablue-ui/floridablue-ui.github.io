@@ -47,6 +47,9 @@ h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
 <style>
 #mkSec{padding-top:8px}
 .hd button,details summary{font-size:14px!important;font-weight:500!important}
+#shape{display:flex;gap:4px;margin:8px 0 0;padding:4px;border-radius:14px;background:light-dark(#ebebe6,#1c1c1f)}
+#shape button{flex:1;min-height:40px;border-radius:10px;font-size:14px;font-weight:600;color:var(--mute)}
+#shape button[aria-checked=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .mk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;background:var(--card);border-radius:16px;padding:8px;box-shadow:var(--sh)}
 .mk input{min-height:50px;border:0;border-radius:10px;background:transparent;padding:6px 10px}
 .mk #mCode{font-size:22px;font-weight:600}
@@ -82,6 +85,7 @@ h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
     <input id="mName" placeholder="바코드 이름 (선택)" aria-label="바코드 이름">
     <button class="pri" id="mGo">만들기</button>
   </form>
+  <div id="shape" role="radiogroup" aria-label="바코드 모양"><button type="button" role="radio" data-s="">막대</button><button type="button" role="radio" data-s="QR">QR</button><button type="button" role="radio" data-s="DM">데이터 매트릭스</button></div>
   <p id="mMsg" aria-live="polite"></p>
   <p id="look" hidden></p>
   <div id="pickC" class="chips" hidden></div>
@@ -313,6 +317,7 @@ label.hint{display:block;margin:12px 2px 6px}
 </div>
 
 <script src="JsBarcode.all.min.js"></script>
+<script src="scan/bw2d.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -321,6 +326,10 @@ const col=new Intl.Collator('ko');
 const KEY='shiftBarcode.v1',PREF='shiftBarcode.pref';
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-3);
 const FMTS=['CODE128','CODE39'];
+/* 정사각형(2차원) 코드: 바코드마다 따로 저장 (f). 비어 있으면 설정의 막대 형식 */
+const TWO=['QR','DM'];
+const is2=f=>TWO.includes(f);
+const F2N={QR:'QR 코드',DM:'데이터 매트릭스'};
 
 /* 저장 형태: items[{id,name,code}] 목록 · on[{id,ref,name,code,memo}] 띄운 바코드 · del[지운 목록 id] */
 function norm(r){
@@ -329,7 +338,7 @@ function norm(r){
   for(const p of (r.items||r.people||[])){
     if(!p||p.name==null||p.code==null)continue;
     let id=String(p.id||uid());if(seen.has(id))id=uid();seen.add(id);
-    items.push({id,name:String(p.name),code:String(p.code)});
+    items.push({id,name:String(p.name),code:String(p.code),f:TWO.includes(p.f)?p.f:''});
   }
   const find=id=>items.find(p=>p.id===id);
   const raw=Array.isArray(r.on)?r.on:(r.shift||[]).map(id=>({id}));
@@ -337,9 +346,10 @@ function norm(r){
   for(const o of raw){
     if(!o)continue;
     let code=o.code,name=o.name,ref=o.ref;
-    if(code==null){const it=find(String(o.id));if(!it)continue;code=it.code;name=it.name;ref=it.id}
+    let f=TWO.includes(o.f)?o.f:'';
+    if(code==null){const it=find(String(o.id));if(!it)continue;code=it.code;name=it.name;ref=it.id;f=it.f||''}
     let id=String(o.code==null?uid():(o.id||uid()));if(oseen.has(id))id=uid();oseen.add(id);
-    on.push({id,ref:ref?String(ref):'',name:String(name||''),code:String(code),memo:String(o.memo||''),who:String(o.who||''),at:+o.at||0});
+    on.push({id,ref:ref?String(ref):'',name:String(name||''),code:String(code),memo:String(o.memo||''),who:String(o.who||''),at:+o.at||0,f});
   }
   return {items,on,del:(Array.isArray(r.del)?r.del.map(String):[]).slice(-300),fmt:FMTS.includes(r.fmt)?r.fmt:'CODE128',t:+r.t||0,bk:+r.bk||0,chg:+r.chg||0};
 }
@@ -375,10 +385,12 @@ function snap(force){
 }
 /* 목록을 바꾸기 전에 부르고(before), 바꾼 뒤 변경 시각을 남김 */
 function listEdit(fn){snap();fn();S.chg=Date.now();sorted=null}
-const enc=code=>S.fmt==='CODE39'?code.toUpperCase():code;
+const enc=(code,f)=>!is2(f)&&S.fmt==='CODE39'?code.toUpperCase():code;
 
 /* ── 바코드: 한 칸(모듈)이 화면 픽셀 정수배가 되도록 폭을 맞춤 ── */
-function drawBar(svg,code,avail,h){
+function drawBar(svg,code,avail,h,f){
+  if(f==null)f=svg.dataset.f||'';
+  if(is2(f))return draw2(svg,code,Math.min(avail,h),f);
   if(!window.JsBarcode){svg.outerHTML='<p class="err">바코드 도구를 불러오지 못했어요. 인터넷 연결을 확인하세요.</p>';return 0}
   try{
     JsBarcode(svg,enc(code),{format:S.fmt,width:1,height:100,displayValue:false,margin:0,marginLeft:10,marginRight:10,background:'#ffffff',lineColor:'#000000'});
@@ -397,9 +409,24 @@ function drawBar(svg,code,avail,h){
   svg.style.width=w+'px';svg.style.height=h+'px';svg.style.transform='';
   return w;
 }
-function canMake(code){
+function canMake(code,f){
+  if(is2(f))return !!window.BW&&code.length>0&&code.length<=300;
   if(!window.JsBarcode)return true;
   try{JsBarcode(document.createElementNS('http://www.w3.org/2000/svg','svg'),enc(code),{format:S.fmt});return true}catch(e){return false}
+}
+/* 정사각형 코드: 칸 하나가 화면 픽셀 정수배가 되도록 크기를 맞춤. 둘레에 흰 여백 2칸 */
+function draw2(svg,code,side,f){
+  let s='';
+  try{const o={bcid:f==='QR'?'qrcode':'datamatrix',text:code,scale:1,paddingwidth:2,paddingheight:2,backgroundcolor:'FFFFFF'};s=(f==='QR'?BW.qrcode:BW.datamatrix)(o,BW.drawingSVG())}
+  catch(e){svg.outerHTML='<p class="err">이 코드는 '+F2N[f]+'로 만들 수 없어요.</p>';return 0}
+  const d=new DOMParser().parseFromString(s,'image/svg+xml').documentElement;
+  const vb=(d.getAttribute('viewBox')||'').split(/\s+/).map(Number),mw=vb[2]||parseFloat(d.getAttribute('width')),mh=vb[3]||parseFloat(d.getAttribute('height'));
+  const dpr=window.devicePixelRatio||1,fit=side*dpr/Math.max(mw,mh),k=Math.floor(fit);
+  const w=fit>=1?k*mw/dpr:side*mw/Math.max(mw,mh),hh=w*mh/mw;
+  svg.setAttribute('viewBox','0 0 '+mw+' '+mh);svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('shape-rendering','crispEdges');
+  svg.removeAttribute('width');svg.removeAttribute('height');svg.innerHTML=d.innerHTML;
+  svg.dataset.k='99';svg.style.width=w+'px';svg.style.height=hh+'px';svg.style.transform='';
+  return w;
 }
 
 /* ── 화면 그리기 ── */
@@ -413,23 +440,23 @@ const thin=svg=>parseFloat(svg.dataset.k||9)<Math.max(2,window.devicePixelRatio|
 function showNew(list){
   let dup=0;
   for(const o of list.slice().reverse()){
-    o.code=enc(o.code);o.at=Date.now();
+    o.f=o.f||'';o.code=enc(o.code,o.f);o.at=Date.now();
     const old=S.on.findIndex(x=>x.code===o.code);
-    if(old>=0){const x=S.on.splice(old,1)[0];if(!fresh(x))x.who='';x.at=o.at;if(o.memo)x.memo=o.memo;if(o.who)x.who=o.who;if(o.ref)x.ref=o.ref;S.on.unshift(x);dup++}
+    if(old>=0){const x=S.on.splice(old,1)[0];if(!fresh(x))x.who='';x.at=o.at;if(o.memo)x.memo=o.memo;if(o.who)x.who=o.who;if(o.ref)x.ref=o.ref;x.f=o.f;S.on.unshift(x);dup++}
     else S.on.unshift(o);
   }
   relink();save();lock();
   if(pref.autoFs!==false){openFs(0);setTimeout(()=>{renderOn();renderList()},0)}else{renderOn();renderList()}
   return dup;
 }
-function metaHtml(o){return (label(o)?`<span class="bn">${esc(label(o))}</span>`:'')+`<span class="cd mono">${esc(o.code)}</span>`+(fresh(o)?'':'<span class="age">· 지난 근무</span>')}
+function metaHtml(o){return (is2(o.f)?`<span class="bn">${F2N[o.f]}</span>`:'')+(label(o)?`<span class="bn">${esc(label(o))}</span>`:'')+`<span class="cd mono">${esc(o.code)}</span>`+(fresh(o)?'':'<span class="age">· 지난 근무</span>')}
 /* 띄운 바코드를 목록에 저장: 이름이 없으면 코드를 이름으로. 같은 코드가 이미 목록에 있으면 그 항목과 연결만 */
 /* 카드 ↔ 목록 연결: 목록 항목이 바뀌었으면(되돌리기·바꾸기) 같은 코드로 다시 연결 */
 function relink(){let ch=false;for(const o of S.on)if(!o.ref||!byId(o.ref)){const p=S.items.find(x=>x.code===o.code);const r=p?p.id:'';if(r!==o.ref){o.ref=r;ch=true}}if(ch)local()}
 const inList=o=>!!(o.ref&&byId(o.ref));
 function toList(o){
   let p=S.items.find(x=>x.code===o.code);
-  if(!p){p={id:uid(),name:(label(o)||'').trim(),code:o.code};listEdit(()=>S.items.push(p))}
+  if(!p){p={id:uid(),name:(label(o)||'').trim(),code:o.code,f:o.f||''};listEdit(()=>S.items.push(p))}
   o.ref=p.id;if(!o.name)o.name=p.name;
   return p;
 }
@@ -445,10 +472,10 @@ function renderOn(){
   $('onH').textContent='띄운 바코드'+(on.length?' · '+on.length:'');
   $('clearOn').hidden=!on.length;
   $('saveAll').hidden=on.filter(o=>!inList(o)).length<2;$('saveAll').textContent='모두 목록에 추가';
-  $('cards').innerHTML=on.length?on.map((o,i)=>`<div class="bc${fresh(o)?'':' old'}"><div class="top"><input class="wh" data-who="${esc(o.id)}" value="${esc(o.who||'')}" placeholder="이름" aria-label="쓰는 사람 이름" autocomplete="off">${svHtml(o)}<button class="x" data-off="${esc(o.id)}" aria-label="내리기">×</button></div><button class="tap" data-i="${i}" aria-label="${esc(o.who||label(o)||o.code)} 바코드 크게 보기"><svg data-c="${esc(o.code)}"></svg><span class="meta">${metaHtml(o)}</span></button><p class="warn" hidden>코드가 길어요 · 크게 보면 세로로 돌려서 보여 줘요</p></div>`).join('')
+  $('cards').innerHTML=on.length?on.map((o,i)=>`<div class="bc${fresh(o)?'':' old'}"><div class="top"><input class="wh" data-who="${esc(o.id)}" value="${esc(o.who||'')}" placeholder="이름" aria-label="쓰는 사람 이름" autocomplete="off">${svHtml(o)}<button class="x" data-off="${esc(o.id)}" aria-label="내리기">×</button></div><button class="tap" data-i="${i}" aria-label="${esc(o.who||label(o)||o.code)} 바코드 크게 보기"><svg data-c="${esc(o.code)}" data-f="${esc(o.f||'')}"></svg><span class="meta">${metaHtml(o)}</span></button><p class="warn" hidden>코드가 길어요 · 크게 보면 세로로 돌려서 보여 줘요</p></div>`).join('')
     :`<div class="empty">위에 코드를 입력하거나, 목록에서 항목을 누르세요</div>`;
   const avail=Math.max(120,$('cards').clientWidth-32);
-  $('cards').querySelectorAll('svg').forEach(s=>{drawBar(s,s.dataset.c,avail,96);const b=s.closest('.bc');if(b&&s.isConnected&&thin(s))b.querySelector('.warn').hidden=false});
+  $('cards').querySelectorAll('svg').forEach(s=>{drawBar(s,s.dataset.c,avail,s.dataset.f?150:96);const b=s.closest('.bc');if(b&&s.isConnected&&thin(s))b.querySelector('.warn').hidden=false});
 }
 function renderList(){
   const has=S.items.length>0;
@@ -473,7 +500,9 @@ function zx(){return zxP||(zxP=new Promise((ok,no)=>{const t=document.createElem
   .then(()=>ZXingWASM.prepareZXingModule({overrides:{locateFile:(f,pre)=>f.endsWith('.wasm')?'scan/zxing_reader.wasm':pre+f},fireImmediately:true}))
   .catch(e=>{zxP=null;throw e}))}
 const ZX_OPT={formats:['Code128','Code39','Code93','Codabar','ITF','EANUPC','QRCode','DataMatrix'],tryHarder:true,maxNumberOfSymbols:6};
-const scanOk=t=>{const c=String(t||'').normalize('NFKC').trim();return c&&c.length<=48&&/^[\x21-\x7E]+$/.test(c)&&canMake(c)?c:''};
+const scanOk=(t,f)=>{const c=String(t||'').normalize('NFKC').trim();return c&&c.length<=(f?300:48)&&/^[\x21-\x7E]+$/.test(c)&&canMake(c,f)?c:''};
+const zxF=r=>({QRCode:'QR',DataMatrix:'DM'})[r&&r.format]||'';
+let scanF=new Map();
 let scanStream=null,scanRun=0,scanGot=[],scanPrev=new Set(),scanCv=null,scanHitT=0;
 const scanSt=t=>{$('scanSt').textContent=t};
 function scanList(){
@@ -507,19 +536,19 @@ async function scanStart(){
     try{cx.drawImage(v,0,0,w,h);res=await ZXingWASM.readBarcodes(cx.getImageData(0,0,w,h),ZX_OPT)}catch(e){continue}
     if(run!==scanRun)break;
     const now=new Set();
-    for(const r of res){const c=r.isValid===false?'':scanOk(r.text);if(c)now.add(c)}
+    for(const r of res){const f=zxF(r),c=r.isValid===false?'':scanOk(r.text,f);if(c){now.add(c);scanF.set(c,f)}}
     /* 같은 코드가 두 번 연달아 읽혀야 받아들임 (잘못 읽는 것 방지) */
-    for(const c0 of now)if(scanPrev.has(c0)){const c=enc(c0);if(!scanGot.includes(c)){
+    for(const c0 of now)if(scanPrev.has(c0)){const f=scanF.get(c0)||'',c=enc(c0,f);if(f)scanF.set(c,f);if(!scanGot.includes(c)){
       scanGot.push(c);scanList();scanSt('읽었어요 · 더 읽거나 띄우기를 누르세요');
       $('scan').classList.add('hit');clearTimeout(scanHitT);scanHitT=setTimeout(()=>$('scan').classList.remove('hit'),500);
       try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}}
     scanPrev=now;
   }
 }
-function scanOpen(){scanGot=[];scanPrev=new Set();scanList();$('scan').hidden=false;scanStart()}
+function scanOpen(){scanGot=[];scanF=new Map();scanPrev=new Set();scanList();$('scan').hidden=false;scanStart()}
 $('scanX').onclick=scanClose;
 $('scanList').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;scanGot.splice(+b.dataset.i,1);scanPrev=new Set();scanList();if(!scanGot.length)scanSt('바코드를 네모 안에 비춰 주세요')};
-$('scanGo').onclick=()=>{const list=scanGot.slice();scanClose();if(list.length)showNew(list.map(code=>({id:uid(),ref:'',name:'',code,memo:''})))};
+$('scanGo').onclick=()=>{const list=scanGot.slice();scanClose();if(list.length)showNew(list.map(code=>({id:uid(),ref:'',name:'',code,memo:'',f:scanF.get(code)||''})))};
 $('scanTorch').onclick=async()=>{const b=$('scanTorch'),on=b.getAttribute('aria-pressed')!=='true';try{await scanStream.getVideoTracks()[0].applyConstraints({advanced:[{torch:on}]});b.setAttribute('aria-pressed',on)}catch(e){}};
 $('mk').addEventListener('submit',e=>{
   e.preventDefault();
@@ -529,12 +558,18 @@ $('mk').addEventListener('submit',e=>{
   const bad=t=>{$('mMsg').textContent=t;$('mk').classList.add('bad')};
   if(!code){bad('코드를 입력해 주세요');$('mCode').focus();return}
   if(!/^[\x21-\x7E]+$/.test(code)){bad('영문·숫자·기호만 쓸 수 있어요 (띄어쓰기·한글 안 됨)');return}
-  if(!canMake(code)){bad('이 코드는 '+S.fmt+' 형식으로 만들 수 없어요 · 설정에서 형식을 바꿔 보세요');return}
+  const f=shape();
+  if(!canMake(code,f)){bad(is2(f)?'이 코드는 '+F2N[f]+'로 만들 수 없어요':'이 코드는 '+S.fmt+' 형식으로 만들 수 없어요 · 설정에서 형식을 바꿔 보세요');return}
   $('mMsg').textContent='';$('mk').classList.remove('bad');
   $('mCode').value='';$('mName').value='';$('mCode').blur();$('mName').blur();
   chipsClose();renderLook();
-  showNew([{id:uid(),ref:'',name:'',code,memo:name}]);
+  showNew([{id:uid(),ref:'',name:'',code,memo:name,f}]);
 });
+/* 모양 고르기 (막대 · QR · 데이터 매트릭스): 마지막으로 고른 것을 기억 */
+const shape=()=>is2(pref.shape)?pref.shape:'';
+function renderShape(){$('shape').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.s===shape()))}
+$('shape').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;pref.shape=b.dataset.s;savePref();renderShape()};
+renderShape();
 
 /* ── 붙여넣은 글에서 코드만 골라내기 (주변 글자·한글·날짜가 같이 들어와도) ── */
 const trimTok=s=>s.normalize('NFKC').replace(/^[\s.,:;'"`()\[\]{}<>|_\-]+|[\s.,:;'"`()\[\]{}<>|_\-]+$/g,'');
@@ -577,7 +612,7 @@ $('multiGo').onclick=()=>{
     let m=line.match(/^(.*\S)[\s,]+(\S*\d\S*)$/);
     if(m&&!/[^\x00-\x7F]/.test(m[1])&&!/^[A-Za-z][A-Za-z .'-]*[A-Za-z]$/.test(m[1].trim())||m&&!/[^\x00-\x7F]/.test(m[1])&&m[1].replace(/[^A-Za-z]/g,'').length<3)m=null;
     const code=m?m[2]:line.replace(/\s+/g,''),name=m?m[1].trim():'';
-    if(code&&/^[\x21-\x7E]+$/.test(code)&&canMake(code))good.push({id:uid(),ref:'',name:'',code,memo:name});else bad.push(line);
+    if(code&&/^[\x21-\x7E]+$/.test(code)&&canMake(code,shape()))good.push({id:uid(),ref:'',name:'',code,memo:name,f:shape()});else bad.push(line);
   }
   if(!good.length){$('multiMsg').textContent=bad.length?'만들 수 있는 코드가 없어요. 코드는 영문·숫자·기호만 쓸 수 있어요.':'코드를 한 줄에 하나씩 적어 주세요.';return}
   $('multi').value=bad.join('\n');$('multi').blur();
@@ -735,7 +770,7 @@ $('lst').onclick=e=>{
   if(t&&$('lst').classList.contains('edit')){rb=t.parentNode.querySelector('[data-ren]');t=null}
   if(t){const id=t.dataset.tog,p=byId(id);if(!p)return;const was=S.on.some(o=>o.ref===id);
     if(was){const prev=S.on.slice();S.on=S.on.filter(o=>o.ref!==id);save();renderOn();renderList();toast('내렸어요',()=>{S.on=prev;save();renderOn();renderList()})}
-    else showNew([{id:uid(),ref:id,name:p.name,code:p.code,memo:''}]);
+    else showNew([{id:uid(),ref:id,name:p.name,code:p.code,memo:'',f:p.f||''}]);
     return}
   if(rb){const p=byId(rb.dataset.ren);if(!p)return;const li=rb.closest('li');
     li.innerHTML=`<input class="rn" value="${esc(p.name)}" placeholder="${esc(p.code)}" aria-label="목록 이름"><button class="ren" style="display:inline-block" data-ok="1">완료</button>`;
@@ -800,6 +835,7 @@ function layoutFs(){
   track.querySelectorAll('.slide').forEach(sl=>{
     const svg=sl.querySelector('svg');if(!svg)return;
     const bx=sl.querySelector('.bx');
+    if(svg.dataset.f){sl.classList.remove('rot');bx.style.width='';bx.style.height='';drawBar(svg,svg.dataset.c,avail,land?H*0.62:Math.min(avail,H*0.46));return}
     let r=rot;
     if(!r){
       drawBar(svg,svg.dataset.c,avail,h);
@@ -817,7 +853,7 @@ function layoutFs(){
 function openFs(i){
   expire();const on=S.on;if(!on.length)return;
   lastFocus=document.activeElement;
-  track.innerHTML=on.map(o=>`<div class="slide"><input class="nm" data-who="${esc(o.id)}" value="${esc(o.who||'')}" placeholder="이름" aria-label="쓰는 사람 이름" autocomplete="off" enterkeyhint="done"><div class="lb">${esc(label(o))}</div><div class="bx"><svg data-c="${esc(o.code)}"></svg></div><div class="cd mono">${esc(o.code)}</div></div>`).join('');
+  track.innerHTML=on.map(o=>`<div class="slide"><input class="nm" data-who="${esc(o.id)}" value="${esc(o.who||'')}" placeholder="이름" aria-label="쓰는 사람 이름" autocomplete="off" enterkeyhint="done"><div class="lb">${esc(label(o))}</div><div class="bx"><svg data-c="${esc(o.code)}" data-f="${esc(o.f||'')}"></svg></div><div class="cd mono">${esc(o.code)}</div></div>`).join('');
   $('fs').hidden=false;fsOpen=true;lastNav='';
   layoutFs();
   requestAnimationFrame(()=>{track.scrollTo({left:i*track.clientWidth,behavior:'instant'});nav()});
