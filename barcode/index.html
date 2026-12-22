@@ -162,8 +162,10 @@ textarea{min-height:130px;resize:vertical}
 .hint{font-size:14px;color:var(--mute);margin:8px 2px 0}
 .row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:12px}
 #add{width:100%}
-#wipe{color:var(--err);margin-top:12px;padding:0 18px;box-shadow:inset 0 0 0 1.5px var(--err)}
+#wipe,#hiClr{color:var(--err);margin-top:12px;padding:0 18px;box-shadow:inset 0 0 0 1.5px var(--err)}
 #bkGo,#impGo{width:100%;margin-top:6px}
+#hiCsv{width:100%;margin-top:12px}
+#hiL .it{flex-wrap:wrap;gap:0 12px}#hiL .it::after{display:none}#hiL .it .mono{flex:1 1 60%;color:var(--ink);font-size:16px}#hiL small{font-size:14px;color:var(--mute)}#hiL .it small:last-child{flex-basis:100%}
 #impGo.risk{background:transparent;color:var(--err);box-shadow:inset 0 0 0 1.5px var(--err)}
 #bkText{min-height:110px;font-size:14px;margin-top:6px}
 #bkFb[hidden]{display:none}
@@ -205,6 +207,17 @@ label.hint{display:block;margin:12px 2px 6px}
     <p class="hint">이름 뒤에 띄어쓰기를 두고 코드를 적어 주세요. 이미 있는 코드는 건너뜁니다.</p>
     <div class="row"><button id="add" class="pri">목록에 넣기</button></div>
     <p id="msg" class="msg" aria-live="polite"></p>
+  </details>
+  <details id="hiBox">
+    <summary><span id="hiH">스캔 이력</span></summary>
+    <p id="hiNone" class="hint">카메라로 읽은 코드가 시각과 함께 여기에 남아요.</p>
+    <div id="hiBody" hidden>
+      <select id="hiR" aria-label="기간"><option value="14">이번 근무 (최근 14시간)</option><option value="168">최근 7일</option><option value="0">전체</option></select>
+      <ul id="hiL" class="lst"></ul>
+      <button type="button" id="hiCsv" class="pri">CSV로 내보내기</button>
+      <p class="hint">코드를 누르면 다시 띄워요. 이 폰에만 3000개까지 남고, 넘으면 오래된 것부터 지워져요.</p>
+      <div class="danger"><button type="button" id="hiClr">이력 전체 삭제</button></div>
+    </div>
   </details>
   <details id="bkBox">
     <summary>백업 · 불러오기 · 되돌리기</summary>
@@ -545,7 +558,7 @@ function renderList(){
   $('lst').innerHTML=(l.length?l.map(p=>`<li><button class="it" data-tog="${esc(p.id)}" aria-pressed="${onRefs.has(p.id)}">${p.name?`<b>${esc(p.name)}</b><span class="mono">${esc(p.code)}</span>`:`<b class="mono">${esc(p.code)}</b>`}</button><button class="ren" data-ren="${esc(p.id)}" aria-label="${esc(p.name||p.code)} 이름 바꾸기">이름</button><button class="del" data-del="${esc(p.id)}" aria-label="${esc(p.name||p.code)} 삭제">삭제</button></li>`).join('')
     :`<li class="no">찾는 항목이 없어요</li>`)+(all.length>l.length?`<li class="no">${all.length-l.length}개 더 있어요 · 검색해서 찾으세요</li>`:'');
 }
-function renderAll(){$('fmt').value=S.fmt;relink();renderOn();renderList();renderBk()}
+function renderAll(){$('fmt').value=S.fmt;relink();renderOn();renderList();renderBk();renderHist()}
 
 /* ── 직접 입력 ── */
 $('camBtn').onclick=()=>scanOpen();
@@ -603,7 +616,7 @@ function scanList(){
   $('scanGo').hidden=!scanGot.length;$('scanGo').textContent=scanGot.length>1?scanGot.length+'개 띄우기':'띄우기';
 }
 function scanStop(){scanRun++;if(scanStream){for(const t of scanStream.getTracks())t.stop();scanStream=null}try{$('scanV').srcObject=null}catch(e){}}
-function scanClose(){scanStop();$('scan').hidden=true;$('scan').classList.remove('hit')}
+function scanClose(){scanStop();$('scan').hidden=true;$('scan').classList.remove('hit');renderHist()}
 async function scanStart(){
   const run=++scanRun;$('scanTorch').hidden=true;$('scanTorch').setAttribute('aria-pressed',false);
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){scanSt('이 화면에서는 카메라를 바로 쓸 수 없어요 · 코드를 직접 입력해 주세요');return}
@@ -635,7 +648,7 @@ async function scanStart(){
     let res=[];
     try{cx.imageSmoothingQuality='high';cx.drawImage(v,a.x,a.y,a.w,a.h,0,0,w,h);res=await ZXingWASM.readBarcodes(cx.getImageData(0,0,w,h),ZX_OPT)}catch(e){continue}
     if(run!==scanRun)break;
-    let got=false,no='';
+    let got=false,no='';const fresh1=[];
     for(const r of res){
       const p=r.position,px=a.x+(p.topLeft.x+p.bottomRight.x)/2/k,py=a.y+(p.topLeft.y+p.bottomRight.y)/2/k;
       if(px<a.l||px>a.r||py<a.t||py>a.b)continue;
@@ -645,10 +658,12 @@ async function scanStart(){
       if(m<(/^(Code39|ITF|Codabar)$/.test(r.format)?3:2))continue;
       if(x.no){no=x.no;continue}
       if(scanGot.includes(x.c))continue;
-      scanF.set(x.c,x.f);got=true;scanGot.push(x.c);
+      scanF.set(x.c,x.f);got=true;scanGot.push(x.c);fresh1.push({t:Date.now(),c:x.c,f:x.f,k:x.f==='GS1'?F2N.GS1:F2N[ZXF[r.format]]||String(r.format)});
     }
     if(got){
-      t0=Date.now();scanList();scanSt('읽었어요 · 더 읽거나 띄우기를 누르세요');signal(true);
+      t0=Date.now();histAdd(fresh1);scanList();
+      const had=fresh1.map(h=>S.items.find(p=>p.code===h.c)).filter(Boolean);
+      scanSt(had.length?'이미 목록에 있어요'+(had[0].name?' · '+had[0].name:'')+(had.length>1?' 외 '+(had.length-1)+'개':''):'읽었어요 · 더 읽거나 띄우기를 누르세요');signal(true);
       $('scan').classList.add('hit');clearTimeout(scanHitT);scanHitT=setTimeout(()=>$('scan').classList.remove('hit'),500);
     }else if(no){if(Date.now()-noT>3000){noT=Date.now();scanSt(no);signal(false)}}
     else if(!scanGot.length&&Date.now()-Math.max(t0,noT)>5000){t0=Date.now();scanSt($('scanZoom').children.length?'흐리면 한 뼘 넘게 떨어뜨리고 2×를 눌러 보세요':'흐리면 한 뼘 넘게 떨어뜨려 보세요')}
@@ -810,6 +825,45 @@ $('toastU').onclick=()=>{const f=toastFn;$('toast').hidden=true;toastFn=null;f&&
 /* 바로 전 상태로 되돌리기: 동작 직전 목록을 그대로 기억해 두었다가 복원 */
 const keepItems=()=>S.items.map(p=>({...p}));
 function undoTo(prev){return()=>{snap(true);S.items=prev;S.chg=Date.now();sorted=null;save();renderAll();toast('되돌렸어요')}}
+/* ── 스캔 이력: 카메라로 읽은 코드 [{t:시각,c:코드,f:모양,k:읽은 형식}] · 오래된 것이 앞 ── */
+const HIST='shiftBarcode.hist',HMAX=3000;
+const hist=()=>{try{const a=JSON.parse(localStorage.getItem(HIST)||'[]');return Array.isArray(a)?a.filter(h=>h&&h.c&&+h.t):[]}catch(e){return[]}};
+/* 저장 공간이 모자라면 오래된 이력부터 줄임. 목록 저장 공간이 먼저 */
+function histSave(a){a=a.slice(-HMAX);for(;;){try{localStorage.setItem(HIST,JSON.stringify(a));return true}catch(e){if(a.length<2)return false;a=a.slice(Math.ceil(a.length/2))}}}
+function histAdd(l){if(l.length&&!histSave(hist().concat(l)))toast('저장 공간이 모자라 이력을 남기지 못했어요')}
+const histPick=()=>{const h=+$('hiR').value,a=hist();return h?a.filter(x=>Date.now()-x.t<h*3600e3):a};
+const nameOf=()=>{const m=new Map();for(const p of S.items)if(p.name)m.set(p.code,p.name);return m};
+function renderHist(){
+  const n=hist().length;
+  $('hiH').textContent='스캔 이력'+(n?' · '+n:'');$('hiNone').hidden=!!n;$('hiBody').hidden=!n;
+  if(!n||!$('hiBox').open)return;
+  const a=histPick(),nm=nameOf(),top=a.slice(-100).reverse();
+  $('hiL').innerHTML=(top.map(h=>`<li><button class="it" data-c="${esc(h.c)}" data-f="${esc(okF(h.f))}"><span class="mono">${esc(h.c)}</span><small>${esc(dayLabel(h.t))}</small><small>${esc([nm.get(h.c),h.k].filter(Boolean).join(' · '))}</small></button></li>`).join('')||'<li class="no">이 기간에 읽은 코드가 없어요</li>')
+    +(a.length>top.length?`<li class="no">${a.length-top.length}개 더 있어요 · CSV에는 모두 들어가요</li>`:'');
+  $('hiCsv').disabled=!a.length;$('hiCsv').style.opacity=a.length?'':.4;$('hiCsv').textContent='CSV로 내보내기'+(a.length?' ('+a.length+'개)':'');
+}
+/* 엑셀이 긴 숫자를 뭉개거나 앞자리 0을 지우거나 수식으로 실행하지 않게, 그런 값은 ="…"(글자)로 적음 */
+const csvCell=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v)||/^0\d/.test(v)||/^\d{12,}$/.test(v)||/^\d+[eE]\d+$/.test(v))v='="'+v.replace(/"/g,'""')+'"';return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function histCsv(a){const nm=nameOf(),rows=[['날짜','시각','코드','형식','이름']];
+  for(const h of a){const d=new Date(h.t);rows.push([ymd(d),pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds()),h.c,h.k||'',nm.get(h.c)||''])}
+  return '\ufeff'+rows.map((r,i)=>r.map(i?csvCell:String).join(',')).join('\r\n')+'\r\n'}
+$('hiCsv').onclick=async()=>{
+  const a=histPick();if(!a.length||sharing)return;
+  const d=new Date(),file=new File([histCsv(a)],'스캔 이력 '+ymd(d)+' '+pad2(d.getHours())+pad2(d.getMinutes())+'.csv',{type:'text/csv'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    sharing=true;
+    try{await navigator.share({files:[file]});toast('이력 '+a.length+'개를 내보냈어요');return}
+    catch(e){if(e&&(e.name==='AbortError'||e.name==='InvalidStateError'))return}
+    finally{sharing=false}
+  }
+  const u=URL.createObjectURL(file),l=document.createElement('a');l.href=u;l.download=file.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  toast('이력 '+a.length+'개를 파일로 저장했어요');
+};
+$('hiR').onchange=renderHist;$('hiBox').addEventListener('toggle',renderHist);
+$('hiL').onclick=e=>{const b=e.target.closest('[data-c]');if(b)showNew([{id:uid(),ref:'',name:'',code:b.dataset.c,memo:'',f:b.dataset.f}])};
+$('hiClr').onclick=e=>{const b=e.currentTarget,off=()=>{b.dataset.sure='';b.textContent='이력 전체 삭제'};
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 이력 전체 삭제';setTimeout(off,3000);return}
+  off();const prev=hist();try{localStorage.removeItem(HIST)}catch(e){}renderHist();toast('이력을 모두 지웠어요',()=>{histSave(prev.concat(hist()));renderHist()})};
 /* ── 백업: iPhone 공유 창을 열어 메모·파일(iCloud)로 바로 저장 ── */
 const pad2=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
