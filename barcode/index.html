@@ -288,12 +288,13 @@ label.hint{display:block;margin:12px 2px 6px}
 #scan{position:fixed;inset:0;z-index:8;background:#000;color:#fff;display:flex;flex-direction:column}
 #scan[hidden]{display:none}
 #scanV{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#scan .sfr{position:absolute;left:8%;right:8%;top:50%;height:150px;transform:translateY(-70%);border-radius:14px;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 100vmax rgba(0,0,0,.35);pointer-events:none;transition:box-shadow .15s}
+#scan .sfr{position:absolute;left:6%;right:6%;top:50%;height:clamp(150px,24vh,230px);transform:translateY(-70%);border-radius:14px;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 100vmax rgba(0,0,0,.35);pointer-events:none;transition:box-shadow .15s}
 #scan.hit .sfr{box-shadow:0 0 0 4px #35d07f,0 0 0 100vmax rgba(0,0,0,.35)}
 #scan .sbar{position:relative;display:flex;justify-content:space-between;padding:max(6px,env(safe-area-inset-top)) 8px 6px}
 #scan .sbar button{min-width:48px;min-height:48px;color:#fff;font-size:15px;border-radius:999px;padding:0 14px;background:rgba(0,0,0,.4)}
 #scan #scanX{font-size:22px;font-weight:400;padding:0}
-#scan #scanTorch[aria-pressed=true]{background:#fff;color:#111}
+#scanZoom{display:flex;gap:6px}#scanZoom:empty{display:none}
+#scan #scanTorch[aria-pressed=true],#scan #scanZoom [aria-pressed=true]{background:#fff;color:#111}
 #scan .sbot{position:relative;margin-top:auto;padding:14px 16px max(16px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.82) 34%)}
 #scanSt{margin:0 0 10px;text-align:center;font-size:15px;font-weight:500;text-shadow:0 1px 3px #000}
 #scanList{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px;max-height:132px;overflow-y:auto}
@@ -308,7 +309,7 @@ label.hint{display:block;margin:12px 2px 6px}
 <div id="scan" hidden role="dialog" aria-modal="true" aria-label="카메라로 바코드 읽기">
   <video id="scanV" playsinline muted autoplay></video>
   <div class="sfr"></div>
-  <div class="sbar"><button type="button" id="scanX" aria-label="닫기">✕</button><button type="button" id="scanTorch" aria-pressed="false" hidden>조명</button></div>
+  <div class="sbar"><button type="button" id="scanX" aria-label="닫기">✕</button><div id="scanZoom" role="group" aria-label="확대"></div><button type="button" id="scanTorch" aria-pressed="false" hidden>조명</button></div>
   <div class="sbot">
     <p id="scanSt" aria-live="polite"></p>
     <div id="scanList" role="group" aria-label="읽은 코드: 누르면 빼기"></div>
@@ -336,7 +337,22 @@ const FMTS=['CODE128','CODE39'];
 /* 정사각형(2차원) 코드: 바코드마다 따로 저장 (f). 비어 있으면 설정의 막대 형식 */
 const TWO=['QR','DM'];
 const is2=f=>TWO.includes(f);
-const F2N={QR:'QR 코드',DM:'데이터 매트릭스'};
+/* 카메라로 읽은 막대 코드는 원래 형식 그대로 다시 그림 (설정의 형식과 같으면 비워 둠) */
+const BAR={C128:'CODE128',C39:'CODE39',EAN13:'EAN13',EAN8:'EAN8',ITF:'ITF',CBAR:'codabar',GS1:'CODE128'};
+const okF=f=>is2(f)||Object.hasOwn(BAR,f)?f:'';
+const F2N={QR:'QR 코드',DM:'데이터 매트릭스',C128:'Code 128',C39:'Code 39',EAN13:'EAN-13',EAN8:'EAN-8',ITF:'ITF',CBAR:'Codabar',GS1:'GS1-128'};
+/* GS1-128: "(00)123…(10)AB"로 보관하고, 그릴 때 괄호를 빼고 구분 기호(FNC1)를 넣음. 길이가 정해진 항목 뒤에는 구분 기호가 없음 */
+const FNC1='\u00cf',GS1FIX=/^(0[0-4]|1[1-9]|20|3[1-6]|41)/;
+function gs1Raw(t){
+  const p=[...String(t).matchAll(/\((\d{2,4})\)([^()]+)/g)];
+  if(!p.length||p.map(m=>m[0]).join('')!==t)return null;
+  return p.map((m,i)=>m[1]+m[2]+(i<p.length-1&&!GS1FIX.test(m[1])?FNC1:'')).join('');
+}
+/* JsBarcode에 넘길 글자와 형식 */
+function barOf(code,f){
+  if(f==='GS1'){const t=gs1Raw(code);if(!t)throw new Error('gs1');return[t,{format:'CODE128',ean128:true}]}
+  return[enc(code,f),{format:BAR[f]||S.fmt,flat:true}];
+}
 
 /* 저장 형태: items[{id,name,code}] 목록 · on[{id,ref,name,code,memo}] 띄운 바코드 · del[지운 목록 id] */
 function norm(r){
@@ -345,7 +361,7 @@ function norm(r){
   for(const p of (r.items||r.people||[])){
     if(!p||p.name==null||p.code==null)continue;
     let id=String(p.id||uid());if(seen.has(id))id=uid();seen.add(id);
-    items.push({id,name:String(p.name),code:String(p.code),f:TWO.includes(p.f)?p.f:''});
+    items.push({id,name:String(p.name),code:String(p.code),f:okF(p.f)});
   }
   const find=id=>items.find(p=>p.id===id);
   const raw=Array.isArray(r.on)?r.on:(r.shift||[]).map(id=>({id}));
@@ -353,7 +369,7 @@ function norm(r){
   for(const o of raw){
     if(!o)continue;
     let code=o.code,name=o.name,ref=o.ref;
-    let f=TWO.includes(o.f)?o.f:'';
+    let f=okF(o.f);
     if(code==null){const it=find(String(o.id));if(!it)continue;code=it.code;name=it.name;ref=it.id;f=it.f||''}
     let id=String(o.code==null?uid():(o.id||uid()));if(oseen.has(id))id=uid();oseen.add(id);
     on.push({id,ref:ref?String(ref):'',name:String(name||''),code:String(code),memo:String(o.memo||''),who:String(o.who||''),at:+o.at||0,f});
@@ -407,7 +423,7 @@ const SNAP='shiftBarcode.snaps';
 const snapRow=p=>p.f?[p.name,p.code,p.f]:[p.name,p.code];
 const fOf=()=>new Map(S.items.map(p=>[p.code,p.f||'']));
 /* 모양이 없던 예전 기록은 지금 목록에 같은 코드가 있으면 그 모양을 따름 */
-const snapRows=x=>{const m=x.v?null:fOf();return x.s.map(([name,code,f])=>snapRow({name:String(name),code:String(code),f:is2(f)?f:m&&m.get(String(code))||''}))};
+const snapRows=x=>{const m=x.v?null:fOf();return x.s.map(([name,code,f])=>snapRow({name:String(name),code:String(code),f:okF(f)||m&&m.get(String(code))||''}))};
 const snaps=()=>{try{const a=JSON.parse(localStorage.getItem(SNAP)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 const sigOf=items=>items.length+':'+items.reduce((h,p)=>{const s=p.name+'\t'+p.code+(p.f?'\t'+p.f:'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h},7);
 let lastSnapT=(()=>{const a=snaps();return a.length?a[a.length-1].t:0})(),lastSnapSig=(()=>{const a=snaps();return a.length?sigOf(a[a.length-1].s.map(([name,code,f])=>({name,code,f}))):''})();
@@ -424,7 +440,7 @@ function snap(force){
 }
 /* 목록을 바꾸기 전에 부르고(before), 바꾼 뒤 변경 시각을 남김 */
 function listEdit(fn){snap();fn();S.chg=Date.now();sorted=null}
-const enc=(code,f)=>!is2(f)&&S.fmt==='CODE39'?code.toUpperCase():code;
+const enc=(code,f)=>!f&&S.fmt==='CODE39'?code.toUpperCase():code;
 
 /* ── 바코드: 한 칸(모듈)이 화면 픽셀 정수배가 되도록 폭을 맞춤 ── */
 function drawBar(svg,code,avail,h,f){
@@ -432,8 +448,8 @@ function drawBar(svg,code,avail,h,f){
   if(is2(f))return draw2(svg,code,Math.min(avail,h),f);
   if(!window.JsBarcode){svg.outerHTML='<p class="err">바코드 도구를 불러오지 못했어요. 인터넷 연결을 확인하세요.</p>';return 0}
   try{
-    JsBarcode(svg,enc(code),{format:S.fmt,width:1,height:100,displayValue:false,margin:0,marginLeft:10,marginRight:10,background:'#ffffff',lineColor:'#000000'});
-  }catch(e){svg.outerHTML='<p class="err">이 코드는 '+esc(S.fmt)+' 형식으로 만들 수 없어요. 형식을 바꿔 보세요.</p>';return 0}
+    const [t,o]=barOf(code,f);JsBarcode(svg,t,{...o,width:1,height:100,displayValue:false,margin:0,marginLeft:10,marginRight:10,background:'#ffffff',lineColor:'#000000'});
+  }catch(e){svg.outerHTML='<p class="err">이 코드는 '+esc(F2N[f]||S.fmt)+' 형식으로 만들 수 없어요. 형식을 바꿔 보세요.</p>';return 0}
   const mods=parseFloat(svg.getAttribute('width'));
   const dpr=window.devicePixelRatio||1;
   const fit=avail*dpr/mods;
@@ -451,7 +467,7 @@ function drawBar(svg,code,avail,h,f){
 function canMake(code,f){
   if(is2(f))return !!window.BW&&code.length>0&&code.length<=300;
   if(!window.JsBarcode)return true;
-  try{JsBarcode(document.createElementNS('http://www.w3.org/2000/svg','svg'),enc(code),{format:S.fmt});return true}catch(e){return false}
+  try{const [t,o]=barOf(code,f);JsBarcode(document.createElementNS('http://www.w3.org/2000/svg','svg'),t,o);return true}catch(e){return false}
 }
 /* 정사각형 코드: 칸 하나가 화면 픽셀 정수배가 되도록 크기를 맞춤. 둘레에 흰 여백 2칸 */
 function draw2(svg,code,side,f){
@@ -488,7 +504,7 @@ function showNew(list){
   if(pref.autoFs!==false){openFs(0);setTimeout(()=>{renderOn();renderList()},0)}else{renderOn();renderList()}
   return dup;
 }
-function metaHtml(o){return (is2(o.f)?`<span class="bn">${F2N[o.f]}</span>`:'')+(label(o)?`<span class="bn">${esc(label(o))}</span>`:'')+`<span class="cd mono">${esc(o.code)}</span>`+(fresh(o)?'':'<span class="age">· 지난 근무</span>')}
+function metaHtml(o){return (F2N[o.f]?`<span class="bn">${F2N[o.f]}</span>`:'')+(label(o)?`<span class="bn">${esc(label(o))}</span>`:'')+`<span class="cd mono">${esc(o.code)}</span>`+(fresh(o)?'':'<span class="age">· 지난 근무</span>')}
 /* 띄운 바코드를 목록에 저장: 이름이 없으면 코드를 이름으로. 같은 코드가 이미 목록에 있으면 그 항목과 연결만 */
 /* 카드 ↔ 목록 연결: 목록 항목이 바뀌었으면(되돌리기·바꾸기) 같은 코드로 다시 연결 */
 function relink(){let ch=false;for(const o of S.on)if(!o.ref||!byId(o.ref)){const p=S.items.find(x=>x.code===o.code);const r=p?p.id:'';if(r!==o.ref){o.ref=r;ch=true}}if(ch)local()}
@@ -514,7 +530,7 @@ function renderOn(){
   $('cards').innerHTML=on.length?on.map((o,i)=>`<div class="bc${fresh(o)?'':' old'}"><div class="top"><input class="wh" data-who="${esc(o.id)}" value="${esc(o.who||'')}" placeholder="이름" aria-label="쓰는 사람 이름" autocomplete="off">${svHtml(o)}<button class="x" data-off="${esc(o.id)}" aria-label="내리기">×</button></div><button class="tap" data-i="${i}" aria-label="${esc(o.who||label(o)||o.code)} 바코드 크게 보기"><svg data-c="${esc(o.code)}" data-f="${esc(o.f||'')}"></svg><span class="meta">${metaHtml(o)}</span></button><p class="warn" hidden>코드가 길어요 · 크게 보면 세로로 돌려서 보여 줘요</p></div>`).join('')
     :`<div class="empty">위에 코드를 입력하거나, 목록에서 항목을 누르세요</div>`;
   const avail=Math.max(120,$('cards').clientWidth-32);
-  $('cards').querySelectorAll('svg').forEach(s=>{drawBar(s,s.dataset.c,avail,s.dataset.f?150:96);const b=s.closest('.bc');if(b&&s.isConnected&&thin(s))b.querySelector('.warn').hidden=false});
+  $('cards').querySelectorAll('svg').forEach(s=>{drawBar(s,s.dataset.c,avail,is2(s.dataset.f)?150:96);const b=s.closest('.bc');if(b&&s.isConnected&&thin(s))b.querySelector('.warn').hidden=false});
 }
 function renderList(){
   const has=S.items.length>0;
@@ -539,10 +555,48 @@ function zx(){return zxP||(zxP=new Promise((ok,no)=>{const t=document.createElem
   .then(()=>ZXingWASM.prepareZXingModule({overrides:{locateFile:(f,pre)=>f.endsWith('.wasm')?'scan/zxing_reader.wasm':pre+f},fireImmediately:true}))
   .catch(e=>{zxP=null;throw e}))}
 const ZX_OPT={formats:['Code128','Code39','Code93','Codabar','ITF','EANUPC','QRCode','DataMatrix'],tryHarder:true,maxNumberOfSymbols:6};
-const scanOk=(t,f)=>{const c=String(t||'').normalize('NFKC').trim();return c&&c.length<=(f?300:48)&&/^[\x21-\x7E]+$/.test(c)&&canMake(c,f)?c:''};
-const zxF=r=>({QRCode:'QR',DataMatrix:'DM'})[r&&r.format]||'';
+const ZXF={QRCode:'QR',DataMatrix:'DM',Code128:'C128',Code39:'C39',EAN13:'EAN13',EAN8:'EAN8',ITF:'ITF',Codabar:'CBAR'};
+/* 읽은 결과 → {c:코드, f:모양} 또는 {no:안 되는 까닭} */
+function scanRead(r){
+  if(r.isValid===false)return null;
+  const c=String(r.text||'').trim();if(!c)return null;
+  let f=ZXF[r.format]||'';
+  /* 점검 숫자가 없는 형식은 일부만 읽혀 짧게 나오는 일이 있어 짧은 것은 버림 */
+  if((f==='ITF'||f==='CBAR')&&c.length<6)return null;
+  if(!/^[\x21-\x7E]+$/.test(c))return{no:'띄어쓰기나 한글이 든 코드라 띄울 수 없어요'};
+  if(c.length>(is2(f)?300:48))return{no:'코드가 너무 길어 띄울 수 없어요'};
+  if(r.contentType==='GS1'){
+    /* 다시 그린 내용이 원본과 똑같을 때만 받음 */
+    const raw=String.fromCharCode(...(r.bytes||[])).replace(/\x1d+$/,''),mine=gs1Raw(c);
+    if(f!=='C128'||!mine||mine.replaceAll(FNC1,'\x1d')!==raw)return{no:'이 GS1 코드는 똑같이 만들 수 없어요'};
+    f='GS1';
+  }else if(BAR[f]===S.fmt)f='';
+  if(!canMake(c,f)){if(is2(f)||f==='GS1'||!canMake(c,''))return{no:'이 코드는 만들 수 없어요'};f=''}
+  return{c:enc(c,f),f};
+}
+/* 네모 안쪽(둘레 조금 더)이 영상에서 차지하는 자리. 영상은 화면을 꽉 채우고 넘치는 곳은 잘림(cover) */
+function scanArea(v){
+  const V=v.getBoundingClientRect(),B=document.querySelector('#scan .sfr').getBoundingClientRect(),vw=v.videoWidth,vh=v.videoHeight;
+  const k=Math.max(V.width/vw,V.height/vh);
+  const X=x=>(x-V.left-(V.width-vw*k)/2)/k,Y=y=>(y-V.top-(V.height-vh*k)/2)/k;
+  const l=X(B.left),r=X(B.right),t=Y(B.top),b=Y(B.bottom),mx=(r-l)*.08,my=(b-t)*.15;
+  const x=Math.max(0,Math.floor(l-mx)),y=Math.max(0,Math.floor(t-my));
+  return{x,y,w:Math.min(vw,Math.ceil(r+mx))-x,h:Math.min(vh,Math.ceil(b+my))-y,l,r,t,b};
+}
+/* 조명과 확대는 한 번에 같이 걸어야 서로 풀리지 않음 */
+let scanCap={},scanLight=false;
+async function camSet(){
+  const o={};if(scanCap.torch)o.torch=scanLight;if(scanCap.zoom)o.zoom=Math.min(scanCap.zoom.max,Math.max(scanCap.zoom.min,pref.zoom||1));
+  if(!scanStream||!Object.keys(o).length)return false;
+  try{await scanStream.getVideoTracks()[0].applyConstraints({...CAM,advanced:[o]});return true}catch(e){return false}
+}
+const CAM={facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}};
+function zoomBtns(){
+  const z=scanCap.zoom,l=z&&z.max>=2?[1,2,3].filter(n=>n>=z.min&&n<=z.max):[];
+  $('scanZoom').innerHTML=l.map(n=>`<button type="button" data-z="${n}" aria-pressed="${(pref.zoom||1)===n}" aria-label="${n}배 확대">${n}×</button>`).join('');
+}
 let scanF=new Map();
-let scanStream=null,scanRun=0,scanGot=[],scanPrev=new Set(),scanCv=null,scanHitT=0;
+let scanStream=null,scanRun=0,scanGot=[],scanSeen=new Map(),scanCv=null,scanHitT=0;
 const scanSt=t=>{$('scanSt').textContent=t};
 function scanList(){
   $('scanList').innerHTML=scanGot.map((c,i)=>`<button type="button" data-i="${i}" aria-label="${esc(c)} 빼기"><span class="mono">${esc(c)}</span><b>×</b></button>`).join('');
@@ -556,40 +610,56 @@ async function scanStart(){
   scanSt('카메라 여는 중…');
   const tool=zx();tool.catch(()=>{});
   let st;
-  try{st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}})}
+  try{st=await navigator.mediaDevices.getUserMedia({audio:false,video:CAM})}
   catch(e){if(run===scanRun)scanSt(e&&e.name==='NotAllowedError'?'카메라 권한이 꺼져 있어요 · 코드를 직접 입력해 주세요':'카메라를 열지 못했어요 · 코드를 직접 입력해 주세요');return}
   if(run!==scanRun){for(const t of st.getTracks())t.stop();return}
   scanStream=st;const v=$('scanV');v.srcObject=st;try{await v.play()}catch(e){}
-  try{const tr=st.getVideoTracks()[0],cap=tr.getCapabilities&&tr.getCapabilities();if(cap&&cap.torch)$('scanTorch').hidden=false}catch(e){}
+  scanCap={};scanLight=false;
+  try{const tr=st.getVideoTracks()[0];scanCap=tr.getCapabilities&&tr.getCapabilities()||{}}catch(e){}
+  $('scanTorch').hidden=!scanCap.torch;zoomBtns();if(scanCap.zoom&&pref.zoom>1)camSet();
   try{await tool}catch(e){if(run===scanRun)scanSt(navigator.onLine?'읽는 도구를 받지 못했어요 · 잠시 뒤 다시 열어 보세요':'읽는 도구가 아직 폰에 없어요 · 인터넷이 될 때 한 번 열어 두세요');return}
   if(run!==scanRun)return;
   scanSt(scanGot.length?'다음 바코드를 비추거나, 띄우기를 누르세요':'바코드를 네모 안에 비춰 주세요');
   scanCv=scanCv||document.createElement('canvas');const cx=scanCv.getContext('2d',{willReadFrequently:true});
+  let n=0,lastV=-1,t0=Date.now(),noT=0;
   while(run===scanRun){
-    await new Promise(r=>setTimeout(r,120));
+    await new Promise(r=>setTimeout(r,50));
     if(run!==scanRun)break;
-    const vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)continue;
-    const k=Math.min(1,1280/Math.max(vw,vh)),w=Math.round(vw*k),h=Math.round(vh*k);
+    const vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh||v.currentTime===lastV)continue;
+    lastV=v.currentTime;n++;
+    /* 네모 안쪽만 원래 화질로 잘라 읽음: 빠르고, 옆에 있는 다른 바코드는 읽지 않음 */
+    const a=scanArea(v);if(!(a.w>0&&a.h>0))continue;
+    /* 한 번은 그대로, 한 번은 두 배로 키워서: 칸이 아주 가는 작은 코드는 키워야 읽힘 */
+    const m0=Math.max(a.w,a.h),k=n%2?Math.min(2,2000/m0):Math.min(1,1600/m0),w=Math.round(a.w*k),h=Math.round(a.h*k);
     if(scanCv.width!==w||scanCv.height!==h){scanCv.width=w;scanCv.height=h}
     let res=[];
-    try{cx.drawImage(v,0,0,w,h);res=await ZXingWASM.readBarcodes(cx.getImageData(0,0,w,h),ZX_OPT)}catch(e){continue}
+    try{cx.imageSmoothingQuality='high';cx.drawImage(v,a.x,a.y,a.w,a.h,0,0,w,h);res=await ZXingWASM.readBarcodes(cx.getImageData(0,0,w,h),ZX_OPT)}catch(e){continue}
     if(run!==scanRun)break;
-    const now=new Set();
-    for(const r of res){const f=zxF(r),c=r.isValid===false?'':scanOk(r.text,f);if(c){now.add(c);scanF.set(c,f)}}
-    /* 같은 코드가 두 번 연달아 읽혀야 받아들임 (잘못 읽는 것 방지) */
-    let got=false;
-    for(const c0 of now)if(scanPrev.has(c0)){const f=scanF.get(c0)||'',c=enc(c0,f);if(f)scanF.set(c,f);if(!scanGot.includes(c)){
-      got=true;scanGot.push(c);scanList();scanSt('읽었어요 · 더 읽거나 띄우기를 누르세요');
-      $('scan').classList.add('hit');clearTimeout(scanHitT);scanHitT=setTimeout(()=>$('scan').classList.remove('hit'),500)}}
-    if(got)signal(true);
-    scanPrev=now;
+    let got=false,no='';
+    for(const r of res){
+      const p=r.position,px=a.x+(p.topLeft.x+p.bottomRight.x)/2/k,py=a.y+(p.topLeft.y+p.bottomRight.y)/2/k;
+      if(px<a.l||px>a.r||py<a.t||py>a.b)continue;
+      const x=scanRead(r);if(!x)continue;
+      /* 여러 번 같은 값이 읽혀야 받아들임 (두 장까지는 놓쳐도 이어서 셈). 점검 숫자가 없는 형식은 세 번 */
+      const id=x.no||x.c+' '+x.f,o=scanSeen.get(id),m=o&&n-o.n<=3?o.m+(o.n<n?1:0):1;scanSeen.set(id,{n,m});
+      if(m<(/^(Code39|ITF|Codabar)$/.test(r.format)?3:2))continue;
+      if(x.no){no=x.no;continue}
+      if(scanGot.includes(x.c))continue;
+      scanF.set(x.c,x.f);got=true;scanGot.push(x.c);
+    }
+    if(got){
+      t0=Date.now();scanList();scanSt('읽었어요 · 더 읽거나 띄우기를 누르세요');signal(true);
+      $('scan').classList.add('hit');clearTimeout(scanHitT);scanHitT=setTimeout(()=>$('scan').classList.remove('hit'),500);
+    }else if(no){if(Date.now()-noT>3000){noT=Date.now();scanSt(no);signal(false)}}
+    else if(!scanGot.length&&Date.now()-Math.max(t0,noT)>5000){t0=Date.now();scanSt($('scanZoom').children.length?'흐리면 한 뼘 넘게 떨어뜨리고 2×를 눌러 보세요':'흐리면 한 뼘 넘게 떨어뜨려 보세요')}
   }
 }
-function scanOpen(){scanGot=[];scanF=new Map();scanPrev=new Set();scanList();$('scan').hidden=false;scanStart()}
+function scanOpen(){scanGot=[];scanF=new Map();scanSeen=new Map();scanList();$('scan').hidden=false;scanStart()}
 $('scanX').onclick=scanClose;
-$('scanList').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;scanGot.splice(+b.dataset.i,1);scanPrev=new Set();scanList();if(!scanGot.length)scanSt('바코드를 네모 안에 비춰 주세요')};
+$('scanList').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;scanGot.splice(+b.dataset.i,1);scanSeen=new Map();scanList();if(!scanGot.length)scanSt('바코드를 네모 안에 비춰 주세요')};
 $('scanGo').onclick=()=>{const list=scanGot.slice();scanClose();if(list.length)showNew(list.map(code=>({id:uid(),ref:'',name:'',code,memo:'',f:scanF.get(code)||''})))};
-$('scanTorch').onclick=async()=>{const b=$('scanTorch'),on=b.getAttribute('aria-pressed')!=='true';try{await scanStream.getVideoTracks()[0].applyConstraints({advanced:[{torch:on}]});b.setAttribute('aria-pressed',on)}catch(e){}};
+$('scanTorch').onclick=async()=>{scanLight=!scanLight;if(!await camSet())scanLight=!scanLight;$('scanTorch').setAttribute('aria-pressed',scanLight)};
+$('scanZoom').onclick=async e=>{const b=e.target.closest('[data-z]');if(!b)return;const was=pref.zoom;pref.zoom=+b.dataset.z;if(await camSet())savePref();else pref.zoom=was;zoomBtns()};
 $('mk').addEventListener('submit',e=>{
   e.preventDefault();
 
@@ -668,9 +738,9 @@ const RE=/^(.*?[^\s,;:|\/-])(?:[\s,;:|\/-]+|(?<=[^\x00-\x7F]))([A-Za-z0-9][A-Za-
 const BULLET=/^(?:[•◦▪▫●○◆◇■□\-*–—·☐☑✓✔]|\d{1,3}[.)])\s+/;
 function parseLine(line){
   line=line.replace(BULLET,'');
-  /* 줄 끝의 [QR]·[DM]은 정사각형 코드 표시 (백업 형식). 웹주소처럼 숫자가 없는 코드도 그대로 받음 */
-  const q=line.match(/^(?:(.*\S)\s+)?([\x21-\x7E]+)\s+\[(QR|DM)\]$/);
-  if(q)return {name:(q[1]||'').trim(),code:q[2],f:q[3]};
+  /* 줄 끝의 [QR]·[DM]·[EAN13] 등은 모양 표시 (백업 형식). 웹주소처럼 숫자가 없는 코드도 그대로 받음 */
+  const q=line.match(/^(?:(.*\S)\s+)?([\x21-\x7E]+)\s+\[([A-Z0-9]+)\]$/);
+  if(q&&okF(q[3]))return {name:(q[1]||'').trim(),code:q[2],f:q[3]};
   let m=line.match(/^(.*?)\t+([\x21-\x7E]+)$/);
   if(m)return {name:m[1].trim(),code:m[2]};
   if(/^[\x21-\x7E]+$/.test(line))return /[0-9]/.test(line)?{name:'',code:line}:null;
@@ -881,7 +951,7 @@ function layoutFs(){
   track.querySelectorAll('.slide').forEach(sl=>{
     const svg=sl.querySelector('svg');if(!svg)return;
     const bx=sl.querySelector('.bx');
-    if(svg.dataset.f){sl.classList.remove('rot');bx.style.width='';bx.style.height='';drawBar(svg,svg.dataset.c,avail,land?H*0.62:Math.min(avail,H*0.46));return}
+    if(is2(svg.dataset.f)){sl.classList.remove('rot');bx.style.width='';bx.style.height='';drawBar(svg,svg.dataset.c,avail,land?H*0.62:Math.min(avail,H*0.46));return}
     let r=rot;
     if(!r){
       drawBar(svg,svg.dataset.c,avail,h);
