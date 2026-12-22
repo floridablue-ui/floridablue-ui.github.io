@@ -15,12 +15,12 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f6f4,#0e0e0f);--card:light-dark(#fff,#18181a);--ink:light-dark(#111,#f2f2f0);--mute:light-dark(#62625e,#a0a0a3);--line:light-dark(#e3e3df,#2a2a2d);--ac:light-dark(#111,#f2f2f0);--acink:light-dark(#fff,#111);--sh:light-dark(0 1px 2px rgba(0,0,0,.04) ,none)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f4,#0e0e0f);--card:light-dark(#fff,#18181a);--ink:light-dark(#111,#f2f2f0);--mute:light-dark(#62625e,#a0a0a3);--line:light-dark(#e3e3df,#2a2a2d);--ac:light-dark(#111,#f2f2f0);--acink:light-dark(#fff,#111);--err:light-dark(#c62828,#ff8a80);--sh:light-dark(0 1px 2px rgba(0,0,0,.04) ,none)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
 button,input,textarea,select{font:inherit;font-size:16px;color:inherit;letter-spacing:inherit}
-button{min-height:44px;border:0;background:none;padding:0 4px;cursor:pointer;font-size:15px;font-weight:600;color:var(--mute);border-radius:10px}
+button{min-height:48px;border:0;background:none;padding:0 4px;cursor:pointer;font-size:15px;font-weight:600;color:var(--mute);border-radius:10px}
 button:hover{color:var(--ink)}
 button.pri{background:var(--ac);color:var(--acink);border-radius:999px;padding:0 22px;min-height:50px}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -28,7 +28,7 @@ button.pri{background:var(--ac);color:var(--acink);border-radius:999px;padding:0
 header{padding-top:env(safe-area-inset-top)}
 .mono{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;font-variant-numeric:tabular-nums slashed-zero;word-break:break-all}
 :focus:not(:focus-visible){outline:0}
-.sub{font-size:13px;font-weight:500;color:var(--mute)}
+.sub{font-size:14px;font-weight:500;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -40,7 +40,7 @@ h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
 #sync{text-align:end}
 #upd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;padding:6px 6px 6px 14px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:500}
 #upd[hidden]{display:none}
-#upd button{min-height:36px;padding:0 14px;border-radius:999px;background:var(--bg);color:var(--ink);font-size:14px}
+#upd button{min-height:48px;padding:0 14px;border-radius:999px;background:var(--bg);color:var(--ink);font-size:14px}
 </style>
 <header><div class="wrap"><h1>바코드</h1><span id="sync" class="sub" aria-live="polite">이 폰에만 저장</span></div></header>
 
@@ -48,7 +48,7 @@ h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
 #mkSec{padding-top:8px}
 .hd button,details summary{font-size:14px!important;font-weight:500!important}
 #shape{display:flex;gap:4px;margin:8px 0 0;padding:4px;border-radius:14px;background:light-dark(#ebebe6,#1c1c1f)}
-#shape button{flex:1;min-height:40px;border-radius:10px;font-size:14px;font-weight:600;color:var(--mute)}
+#shape button{flex:1;min-height:48px;border-radius:10px;font-size:14px;font-weight:600;color:var(--mute)}
 #shape button[aria-checked=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .mk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;background:var(--card);border-radius:16px;padding:8px;box-shadow:var(--sh)}
 .mk input{min-height:50px;border:0;border-radius:10px;background:transparent;padding:6px 10px}
@@ -56,11 +56,11 @@ h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
 .mk .cam{width:56px;min-height:50px;justify-self:end;padding:0;display:grid;place-items:center;color:var(--ink);background:light-dark(#f0f0ec,#232326);border-radius:12px}
 .mk .cam svg{width:24px;height:24px}
 .mk #mCode::placeholder{font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;font-size:18px;font-weight:500;letter-spacing:0}
-.mk.bad{box-shadow:inset 0 0 0 1.5px #d33}
+.mk.bad{box-shadow:inset 0 0 0 1.5px var(--err)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chips:empty{display:none}
 .chips .x{margin-inline-start:8px;opacity:.7;font-weight:400}
-.chips button{min-height:44px;padding:0 14px;border-radius:999px;background:light-dark(#f0f0ec,#232326);color:var(--ink);font-weight:600;font-size:17px}
+.chips button{min-height:48px;padding:0 14px;border-radius:999px;background:light-dark(#f0f0ec,#232326);color:var(--ink);font-weight:600;font-size:17px}
 .chips button[aria-pressed=true]{background:var(--ac);color:var(--acink)}
 .chips button.cur{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
 #multiBox{margin-top:6px}
@@ -68,9 +68,9 @@ h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.02em}
 .mk #mName{font-size:16px;box-shadow:inset 0 1px var(--line);border-radius:0}
 .mk input:focus{outline:0;background:light-dark(#f4f4f1,#202023)}
 .mk .pri{min-height:50px;align-self:end}
-#mMsg{font-size:13px;color:#d33;margin:6px 4px 0;min-height:0}
+#mMsg{font-size:14px;color:var(--err);margin:6px 4px 0;min-height:0}
 #mMsg:empty{display:none}
-#look{margin:6px 4px 0;font-size:13px;color:light-dark(#9a5a00,#f0b45a)}
+#look{margin:6px 4px 0;font-size:14px;color:light-dark(#9a5a00,#f0b45a)}
 #look[hidden]{display:none}
 #pickC{margin:8px 0 0}
 #pickC[hidden]{display:none}
@@ -111,18 +111,19 @@ section{padding-top:8px}
 .bc input{flex:1;min-height:40px;border:0;border-bottom:1px solid transparent;border-radius:0;padding:2px 0;background:transparent;color:#111;font-size:18px;font-weight:700;letter-spacing:-.02em}
 .bc input:focus{outline:0;border-bottom-color:#111}
 .bc input::placeholder{color:#b0b0aa;font-weight:400;font-size:15px}
-.bc .x{flex:none;width:44px;color:#77776f;font-size:24px;font-weight:300}
-.bc .sv{flex:none;min-height:44px;padding:0 12px;border-radius:999px;color:#111;font-size:14px;font-weight:600;margin-inline-end:8px}
-.bc .sv span{display:inline-block;padding:6px 12px;border-radius:999px;box-shadow:inset 0 0 0 1px #c9c9c3}
-.bc .svd{flex:none;font-size:13px;color:#77776f;margin-inline-end:12px}
-.hd .acts{display:flex;gap:14px}
+.bc .x{flex:none;width:48px;color:#77776f;font-size:24px;font-weight:300}
+.bc .sv{flex:none;min-height:48px;padding:0 12px;border-radius:999px;color:#111;font-size:14px;font-weight:600;margin-inline-end:8px}
+.bc .sv span{display:inline-block;padding:9px 14px;border-radius:999px;box-shadow:inset 0 0 0 1px #c9c9c3}
+.bc .svd{flex:none;font-size:14px;color:#62625e;margin-inline-end:12px}
+.hd .acts{display:flex;gap:28px}
+#editBtn{min-width:56px}
 .bc .x:hover{color:#111}
 .bc .tap{display:block;width:100%;padding:8px 0 0;border-radius:8px;background:#fff;color:#111;font-weight:400}
 .bc svg{display:block;margin:0 auto}
 .bc .meta{display:flex;justify-content:center;gap:10px;margin-top:6px;font-size:14px;color:#62625e}
 .bc.old .top input{color:#77776f}
-.bc .age{font-size:12px;color:#62625e;margin-inline-end:4px;flex:none}
-.bc .warn{font-size:13px;color:#62625e;text-align:center;margin-top:4px}
+.bc .age{font-size:14px;color:#62625e;margin-inline-end:4px;flex:none}
+.bc .warn{font-size:14px;color:#62625e;text-align:center;margin-top:4px}
 .bc .cd{color:#111;font-size:16px;font-weight:500}
 .bc .bn{color:#62625e;font-size:14px}
 .empty{border:1px dashed var(--line);border-radius:16px;padding:22px 20px;text-align:center;color:var(--mute);font-size:15px}
@@ -145,10 +146,12 @@ input[type=search]:focus,textarea:focus,select:focus{outline:1px solid var(--ink
 .lst .it::after{content:"";width:18px;flex:none;text-align:end;font-weight:700}
 .lst .it[aria-pressed=true]::after{content:"✓"}
 .lst .it[aria-pressed=true] b{font-weight:700}
-.lst .del{display:none;flex:none;font-size:14px;margin-inline-end:12px;color:#d33}
+.lst .del{display:none;flex:none;font-size:15px;min-width:56px;padding:0 10px;margin-inline:16px 10px;color:var(--err);box-shadow:inset 0 0 0 1.5px var(--err)}
 .lst.edit .del,.lst.edit .ren{display:inline-block}
-.lst .ren{display:none;flex:none;font-size:14px;margin-inline-end:16px;color:var(--ink)}
-.lst .rn{flex:1;min-height:44px;margin:6px 0 6px 18px;font-size:16px}
+.lst .ren{display:none;flex:none;font-size:15px;min-width:48px;padding:0 10px;color:var(--ink);background:light-dark(#f0f0ec,#232326)}
+.lst.edit .it{padding-inline-end:8px;flex-direction:column;align-items:flex-start;justify-content:center;gap:0}.lst.edit .it b{flex:none}.lst.edit .it::after{display:none}
+.lst li>.rn+.ren{margin-inline:10px}
+.lst .rn{flex:1;min-height:48px;margin:6px 0 6px 18px;font-size:16px}
 .no{color:var(--mute);padding:18px;font-size:15px}
 details{margin-top:4px}
 details summary{cursor:pointer;font-weight:600;font-size:15px;min-height:48px;display:flex;align-items:center;color:var(--mute);list-style:none}
@@ -156,35 +159,36 @@ details summary::-webkit-details-marker{display:none}
 details summary::after{content:"+";margin-inline-start:auto;font-size:22px;font-weight:300}
 details[open] summary::after{content:"−"}
 textarea{min-height:130px;resize:vertical}
-.hint{font-size:13px;color:var(--mute);margin:8px 2px 0}
+.hint{font-size:14px;color:var(--mute);margin:8px 2px 0}
 .row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:12px}
 #add{width:100%}
-#wipe{color:#d33;margin-top:12px}
+#wipe{color:var(--err);margin-top:12px;padding:0 18px;box-shadow:inset 0 0 0 1.5px var(--err)}
 #bkGo,#impGo{width:100%;margin-top:6px}
-#impGo.risk{background:transparent;color:#d33;box-shadow:inset 0 0 0 1.5px #d33}
-#bkText{min-height:110px;font-size:13px;margin-top:6px}
+#impGo.risk{background:transparent;color:var(--err);box-shadow:inset 0 0 0 1.5px var(--err)}
+#bkText{min-height:110px;font-size:14px;margin-top:6px}
 #bkFb[hidden]{display:none}
 .mode{margin-top:4px}
-.mode .tg{min-height:40px;margin:0}
+.mode .tg{min-height:48px;margin:0}
 .danger{margin-top:20px;padding-top:4px;box-shadow:inset 0 1px var(--line)}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);padding:8px 8px 8px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:500;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 #toast[hidden]{display:none}
-#toast button{min-height:36px;padding:0 12px;border-radius:10px;color:var(--bg);font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#toast button{min-height:48px;flex:none;padding:0 12px;border-radius:10px;color:var(--bg);font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 #bkInfo{margin:8px 2px 0}
 #bkNag{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px;padding:6px 6px 6px 14px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:14px}
 #bkNag[hidden]{display:none}
-#bkNag span{flex:1;font-size:13px;line-height:1.35}
-#bkNag button{min-height:36px;padding:0 14px;border-radius:999px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-size:14px;flex:none}
-#bkNag #bkNagX{box-shadow:none;width:36px;padding:0;font-size:20px;font-weight:300;color:var(--mute)}
+#bkNag span{flex:1;font-size:14px;line-height:1.35}
+#bkNag button{min-height:48px;padding:0 14px;border-radius:999px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-size:14px;flex:none}
+#bkNag #bkNagX{box-shadow:none;width:48px;padding:0;font-size:20px;font-weight:300;color:var(--mute)}
 .snaps{list-style:none;margin:6px 0 0;padding:0}
-.snaps li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:14px;box-shadow:inset 0 -1px var(--line)}
-.snaps button{font-size:14px;font-weight:500;color:var(--ink)}
-.snaps small{display:block;color:var(--mute);font-size:12px}
+.snaps li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;font-size:14px;box-shadow:inset 0 -1px var(--line)}
+.snaps button{flex:none;min-width:64px;font-size:15px;font-weight:500;color:var(--ink)}
+.snaps small{display:block;color:var(--mute);font-size:14px}
 #fileGo{color:var(--ink)}
-h3.sub{margin:18px 2px 0;font-size:13px;font-weight:600}
-.msg{font-size:13px;color:var(--ink);min-height:20px;margin:8px 2px;white-space:pre-line}
+h3.sub{margin:18px 2px 0;font-size:14px;font-weight:600}
+.msg{font-size:14px;color:var(--ink);min-height:20px;margin:8px 2px;white-space:pre-line}
 label.hint{display:block;margin:12px 2px 6px}
 .tg{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:8px;font-size:15px}
+.tg[hidden]{display:none}
 .tg input{width:22px;height:22px;accent-color:var(--ink);margin:0}
 </style>
 <section id="listSec">
@@ -232,6 +236,9 @@ label.hint{display:block;margin:12px 2px 6px}
     <label for="fmt" class="hint">바코드 형식</label>
     <select id="fmt"><option value="CODE128">Code 128</option><option value="CODE39">Code 39</option></select>
     <label class="tg"><input type="checkbox" id="autoFs"> 만들면 바로 크게 보기</label>
+    <label class="tg"><input type="checkbox" id="sndOn"> 소리로 알리기</label>
+    <label class="tg" id="vibRow"><input type="checkbox" id="vibOn"> 진동으로 알리기</label>
+    <p class="hint">바코드를 읽거나 만들면 짧게 한 번, 안 되면 낮게 두 번 울려요.</p>
     <div class="danger"><button id="wipe">목록 전체 삭제</button></div>
     <p id="msg2" class="msg" aria-live="polite"></p>
   </details>
@@ -273,8 +280,8 @@ label.hint{display:block;margin:12px 2px 6px}
 .dots{display:flex;gap:8px}
 .dots i{width:7px;height:7px;border-radius:50%;background:#d0d0cb}
 .dots i.on{background:#111}
-#tip{position:absolute;left:72px;right:72px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 60px);margin:0;text-align:center;font-size:13px;color:#62625e;transition:opacity .4s}
-@media (orientation:landscape) and (max-height:500px){.slide{padding:0 32px 64px}.slide .nm{font-size:26px}.slide .lb{font-size:13px}.slide .bx{margin:8px 0 6px}.slide .cd{font-size:17px}.fnav{bottom:4px}#tip{bottom:auto;top:calc(max(6px,env(safe-area-inset-top)) + 14px)}}
+#tip{position:absolute;left:72px;right:72px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 60px);margin:0;text-align:center;font-size:14px;color:#62625e;transition:opacity .4s}
+@media (orientation:landscape) and (max-height:500px){.slide{padding:0 32px 64px}.slide .nm{font-size:26px}.slide .lb{font-size:14px}.slide .bx{margin:8px 0 6px}.slide .cd{font-size:17px}.fnav{bottom:4px}#tip{bottom:auto;top:calc(max(6px,env(safe-area-inset-top)) + 14px)}}
 .err{color:#c00;font-size:14px;text-align:center;padding:12px}
 </style>
 <style>
@@ -291,7 +298,7 @@ label.hint{display:block;margin:12px 2px 6px}
 #scanSt{margin:0 0 10px;text-align:center;font-size:15px;font-weight:500;text-shadow:0 1px 3px #000}
 #scanList{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px;max-height:132px;overflow-y:auto}
 #scanList:empty{display:none}
-#scanList button{min-height:40px;padding:0 8px 0 14px;border-radius:999px;background:#fff;color:#111;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+#scanList button{min-height:48px;padding:0 8px 0 14px;border-radius:999px;background:#fff;color:#111;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
 #scanList button b{font-weight:300;font-size:20px;color:#77776f}
 #scan .srow{display:flex;gap:10px}
 #scan .srow button{flex:1;min-height:52px;border-radius:14px;font-size:16px;font-weight:600;background:rgba(255,255,255,.16);color:#fff}
@@ -355,29 +362,61 @@ function norm(r){
 }
 let S={items:[],on:[],del:[],fmt:'CODE128',t:0,bk:0,chg:0};
 try{const r=norm(JSON.parse(localStorage.getItem(KEY)||'null'));if(r)S=r}catch(e){}
-let pref={rot:false,tip:false,autoFs:true};
+let pref={rot:false,tip:false,autoFs:true,snd:true,vib:true};
 try{Object.assign(pref,JSON.parse(localStorage.getItem(PREF)||'{}'))}catch(e){}
 const savePref=()=>{try{localStorage.setItem(PREF,JSON.stringify(pref))}catch(e){}};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 
+/* ── 알림: 됐으면 높게 한 번, 안 됐으면 낮게 두 번 (소리·진동은 설정에서 끔) ── */
+let ac=null;
+/* 아이폰은 손으로 누른 순간에만 소리를 켤 수 있어, 누를 때마다 준비해 둠. ambient: 듣던 음악을 끊지 않음 */
+function sndReady(){
+  if(!pref.snd)return;
+  try{
+    if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}ac=new C()}
+    if(ac.state!=='running'){const p=ac.resume();p&&p.catch&&p.catch(()=>{})}
+  }catch(e){}
+}
+function tone(hz,at,len){
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;
+  o.type='square';o.frequency.value=hz;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.005);g.gain.setValueAtTime(.18,t+len-.02);g.gain.linearRampToValueAtTime(0,t+len);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len);
+}
+function signal(ok){
+  if(pref.vib)try{navigator.vibrate&&navigator.vibrate(ok?60:[80,60,80])}catch(e){}
+  if(!pref.snd)return;
+  sndReady();if(!ac)return;
+  const play=()=>{try{if(ok)tone(1900,0,.09);else{tone(320,0,.13);tone(320,.2,.13)}}catch(e){}};
+  if(ac.state==='running'){play();return}
+  /* 앱을 켜고 첫 소리: 켜지는 대로 바로. 너무 늦으면 엉뚱한 때 울리지 않게 버림 */
+  const t=Date.now();try{const p=ac.resume();p&&p.then&&p.then(()=>{if(Date.now()-t<600)play()}).catch(()=>{})}catch(e){}
+}
+for(const n of['pointerup','keydown'])addEventListener(n,sndReady,{capture:true,passive:true});
+
 /* ── 저장: 이 폰에만 (오프라인 앱) ── */
 let timer=0;
-function local(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('sync').textContent='저장 실패 — 목록을 백업해 두세요';$('sync').style.color='#d33'}}
+function local(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('sync').textContent='저장 실패 — 목록을 백업해 두세요';$('sync').style.color='var(--err)'}}
 function save(later){S.t=Date.now();clearTimeout(timer);timer=0;if(later)timer=setTimeout(()=>{timer=0;local()},300);else local()}
 function flush(){if(timer){clearTimeout(timer);timer=0;local()}}
 let idIx=null;
 const byId=id=>{if(!idIx||idIx.src!==S.items||idIx.n!==S.items.length){idIx=new Map(S.items.map(p=>[p.id,p]));idIx.src=S.items;idIx.n=S.items.length}return idIx.get(id)};
 /* ── 되돌리기: 목록이 바뀌기 직전 모습을 폰 안에 10개까지 (2분 안의 연속 변경은 하나로) ── */
 const SNAP='shiftBarcode.snaps';
+/* 기록 한 줄: [이름,코드] 또는 [이름,코드,모양]. v:2부터 모양을 같이 남김 */
+const snapRow=p=>p.f?[p.name,p.code,p.f]:[p.name,p.code];
+const fOf=()=>new Map(S.items.map(p=>[p.code,p.f||'']));
+/* 모양이 없던 예전 기록은 지금 목록에 같은 코드가 있으면 그 모양을 따름 */
+const snapRows=x=>{const m=x.v?null:fOf();return x.s.map(([name,code,f])=>snapRow({name:String(name),code:String(code),f:is2(f)?f:m&&m.get(String(code))||''}))};
 const snaps=()=>{try{const a=JSON.parse(localStorage.getItem(SNAP)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
-const sigOf=items=>items.length+':'+items.reduce((h,p)=>{const s=p.name+'\t'+p.code;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h},7);
-let lastSnapT=(()=>{const a=snaps();return a.length?a[a.length-1].t:0})(),lastSnapSig=(()=>{const a=snaps();return a.length?sigOf(a[a.length-1].s.map(([name,code])=>({name,code}))):''})();
+const sigOf=items=>items.length+':'+items.reduce((h,p)=>{const s=p.name+'\t'+p.code+(p.f?'\t'+p.f:'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h},7);
+let lastSnapT=(()=>{const a=snaps();return a.length?a[a.length-1].t:0})(),lastSnapSig=(()=>{const a=snaps();return a.length?sigOf(a[a.length-1].s.map(([name,code,f])=>({name,code,f}))):''})();
 function snap(force){
   if(!S.items.length)return;
   const now=Date.now();
   if(!force&&now-lastSnapT<120000)return;
   const sig=sigOf(S.items);if(sig===lastSnapSig)return;
-  const a=snaps();a.push({t:now,s:S.items.map(p=>[p.name,p.code])});
+  const a=snaps();a.push({t:now,v:2,s:S.items.map(snapRow)});
   /* 저장 공간이 모자라면 오래된 기록부터 버리고, 그래도 안 되면 기록을 비워 본문 저장 공간을 지킴 */
   let ok=false;for(let k=Math.min(10,a.length);k>0&&!ok;k--){try{localStorage.setItem(SNAP,JSON.stringify(a.slice(-k)));ok=true}catch(e){}}
   if(!ok)try{localStorage.removeItem(SNAP)}catch(e){}
@@ -538,10 +577,11 @@ async function scanStart(){
     const now=new Set();
     for(const r of res){const f=zxF(r),c=r.isValid===false?'':scanOk(r.text,f);if(c){now.add(c);scanF.set(c,f)}}
     /* 같은 코드가 두 번 연달아 읽혀야 받아들임 (잘못 읽는 것 방지) */
+    let got=false;
     for(const c0 of now)if(scanPrev.has(c0)){const f=scanF.get(c0)||'',c=enc(c0,f);if(f)scanF.set(c,f);if(!scanGot.includes(c)){
-      scanGot.push(c);scanList();scanSt('읽었어요 · 더 읽거나 띄우기를 누르세요');
-      $('scan').classList.add('hit');clearTimeout(scanHitT);scanHitT=setTimeout(()=>$('scan').classList.remove('hit'),500);
-      try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}}
+      got=true;scanGot.push(c);scanList();scanSt('읽었어요 · 더 읽거나 띄우기를 누르세요');
+      $('scan').classList.add('hit');clearTimeout(scanHitT);scanHitT=setTimeout(()=>$('scan').classList.remove('hit'),500)}}
+    if(got)signal(true);
     scanPrev=now;
   }
 }
@@ -555,7 +595,7 @@ $('mk').addEventListener('submit',e=>{
 
   const code=$('mCode').value.normalize('NFKC').trim();
   const name=$('mName').value.trim();
-  const bad=t=>{$('mMsg').textContent=t;$('mk').classList.add('bad')};
+  const bad=t=>{$('mMsg').textContent=t;$('mk').classList.add('bad');signal(false)};
   if(!code){bad('코드를 입력해 주세요');$('mCode').focus();return}
   if(!/^[\x21-\x7E]+$/.test(code)){bad('영문·숫자·기호만 쓸 수 있어요 (띄어쓰기·한글 안 됨)');return}
   const f=shape();
@@ -563,7 +603,7 @@ $('mk').addEventListener('submit',e=>{
   $('mMsg').textContent='';$('mk').classList.remove('bad');
   $('mCode').value='';$('mName').value='';$('mCode').blur();$('mName').blur();
   chipsClose();renderLook();
-  showNew([{id:uid(),ref:'',name:'',code,memo:name,f}]);
+  signal(true);showNew([{id:uid(),ref:'',name:'',code,memo:name,f}]);
 });
 /* 모양 고르기 (막대 · QR · 데이터 매트릭스): 마지막으로 고른 것을 기억 */
 const shape=()=>is2(pref.shape)?pref.shape:'';
@@ -614,6 +654,7 @@ $('multiGo').onclick=()=>{
     const code=m?m[2]:line.replace(/\s+/g,''),name=m?m[1].trim():'';
     if(code&&/^[\x21-\x7E]+$/.test(code)&&canMake(code,shape()))good.push({id:uid(),ref:'',name:'',code,memo:name,f:shape()});else bad.push(line);
   }
+  signal(!!good.length&&!bad.length);
   if(!good.length){$('multiMsg').textContent=bad.length?'만들 수 있는 코드가 없어요. 코드는 영문·숫자·기호만 쓸 수 있어요.':'코드를 한 줄에 하나씩 적어 주세요.';return}
   $('multi').value=bad.join('\n');$('multi').blur();
   $('multiMsg').textContent=good.length+'개 띄웠어요'+(bad.length?'\n만들 수 없는 '+bad.length+'줄은 입력칸에 남겨 두었어요.':'');
@@ -627,6 +668,9 @@ const RE=/^(.*?[^\s,;:|\/-])(?:[\s,;:|\/-]+|(?<=[^\x00-\x7F]))([A-Za-z0-9][A-Za-
 const BULLET=/^(?:[•◦▪▫●○◆◇■□\-*–—·☐☑✓✔]|\d{1,3}[.)])\s+/;
 function parseLine(line){
   line=line.replace(BULLET,'');
+  /* 줄 끝의 [QR]·[DM]은 정사각형 코드 표시 (백업 형식). 웹주소처럼 숫자가 없는 코드도 그대로 받음 */
+  const q=line.match(/^(?:(.*\S)\s+)?([\x21-\x7E]+)\s+\[(QR|DM)\]$/);
+  if(q)return {name:(q[1]||'').trim(),code:q[2],f:q[3]};
   let m=line.match(/^(.*?)\t+([\x21-\x7E]+)$/);
   if(m)return {name:m[1].trim(),code:m[2]};
   if(/^[\x21-\x7E]+$/.test(line))return /[0-9]/.test(line)?{name:'',code:line}:null;
@@ -649,7 +693,7 @@ function importText(text,replace,out){
   const {rows,bad}=parse(text);
   if(!rows.length){out.textContent='읽을 수 있는 줄이 없어요. "이름 코드" 형태로 넣어 주세요.';return null}
   let a=0,same=0;const dup=[];
-  const prev=keepItems();
+  const prev=keepItems(),oldF=fOf();
   if(replace&&S.items.length)snap(true);
   listEdit(()=>{
     const keep=new Map(),used=new Set();
@@ -659,7 +703,7 @@ function importText(text,replace,out){
       if(codes.has(r.code)){same++;continue}
       if(r.name&&names.has(r.name))dup.push(r.name);
       let id=keep.get(r.code);if(!id||used.has(id))id=uid();used.add(id);
-      S.items.push({id,name:r.name,code:r.code});codes.add(r.code);if(r.name)names.add(r.name);a++;
+      S.items.push({id,name:r.name,code:r.code,f:r.f||oldF.get(r.code)||''});codes.add(r.code);if(r.name)names.add(r.name);a++;
     }
   });
   let t=(replace?`목록을 ${a}개로 바꿨어요`:`${a}개 넣었어요`);
@@ -701,7 +745,7 @@ const pad2=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
 const when=t=>{const d=new Date(t);return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+pad2(d.getHours())+':'+pad2(d.getMinutes())};
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'방금':m<60?m+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'};
-function backupText(){const d=new Date();return '# 바코드 목록 백업 · '+ymd(d)+' '+pad2(d.getHours())+':'+pad2(d.getMinutes())+' · '+S.items.length+'개\n# 불러오기: 앱의 \'백업 · 불러오기 · 되돌리기\' → 백업 불러오기에 이 글을 그대로 붙여넣기\n'+S.items.map(p=>p.name+'\t'+p.code).join('\n')+'\n'}
+function backupText(){const d=new Date();return '# 바코드 목록 백업 · '+ymd(d)+' '+pad2(d.getHours())+':'+pad2(d.getMinutes())+' · '+S.items.length+'개\n# 불러오기: 앱의 \'백업 · 불러오기 · 되돌리기\' → 백업 불러오기에 이 글을 그대로 붙여넣기\n'+S.items.map(p=>p.name+'\t'+p.code+(p.f?'\t['+p.f+']':'')).join('\n')+'\n'}
 function backed(how){S.bk=Date.now();save();renderBk();toast(how)}
 let sharing=false;
 async function backup(){
@@ -740,11 +784,11 @@ function renderBk(){
   /* 지금 목록과 비교해 무엇이 달라지는지 보여 줌. 지금과 같거나 서로 같은 기록은 하나만 */
   const cur=new Set(S.items.map(p=>p.code)),seen=new Set(),rows=[];
   for(const x of snaps().slice().reverse()){
-    const key=JSON.stringify(x.s);if(seen.has(key))continue;seen.add(key);
-    const codes=new Set(x.s.map(r=>r[1]));
+    const xs=snapRows(x),key=JSON.stringify(xs);if(seen.has(key))continue;seen.add(key);
+    const codes=new Set(xs.map(r=>r[1]));
     const plus=[...codes].filter(c=>!cur.has(c)).length,minus=[...cur].filter(c=>!codes.has(c)).length;
-    if(!plus&&!minus&&key===JSON.stringify(S.items.map(p=>[p.name,p.code])))continue;
-    rows.push(`<li><span>${esc(dayLabel(x.t))} · ${x.s.length}개<small>되돌리면 ${plus?'+'+plus+'개 생김':''}${plus&&minus?' · ':''}${minus?'−'+minus+'개 빠짐':''}${!plus&&!minus?'이름만 바뀜':''}</small></span><button type="button" data-snap="${x.t}">이걸로</button></li>`);
+    if(!plus&&!minus&&key===JSON.stringify(S.items.map(snapRow)))continue;
+    rows.push(`<li><span>${esc(dayLabel(x.t))} · ${x.s.length}개<small>되돌리면 ${plus?'+'+plus+'개 생김':''}${plus&&minus?' · ':''}${minus?'−'+minus+'개 빠짐':''}${!plus&&!minus?'이름이나 모양만 바뀜':''}</small></span><button type="button" data-snap="${x.t}">이걸로</button></li>`);
   }
   $('snapHint').hidden=!!rows.length;
   $('snaps').innerHTML=rows.join('');
@@ -754,7 +798,7 @@ function restoreSnap(x,quiet){
   snap(true);
   const keep=new Map(),used=new Set();for(const p of S.items)if(!keep.has(p.code))keep.set(p.code,p.id);
   S.del=[...S.del,...S.items.map(p=>p.id)].slice(-300);
-  S.items=x.s.map(([name,code])=>{let id=keep.get(code);if(!id||used.has(id))id=uid();used.add(id);return {id,name:String(name),code:String(code)}});
+  S.items=snapRows(x).map(([name,code,f])=>{let id=keep.get(code);if(!id||used.has(id))id=uid();used.add(id);return {id,name,code,f:f||''}});
   S.chg=Date.now();sorted=null;save();renderAll();
   toast(quiet?'되돌렸어요':dayLabel(x.t)+' 목록('+x.s.length+'개)으로 되돌렸어요');
 }
@@ -798,9 +842,11 @@ $('cards').onclick=e=>{
 };
 let qT=0;$('q').oninput=()=>{cancelAnimationFrame(qT);qT=requestAnimationFrame(renderList)};
 $('saveAll').onclick=()=>{flush();let n=0;for(const o of S.on)if(!inList(o)){toList(o);o.fill=false;n++}save();renderOn();renderList();renderBk();toast(n+'개를 목록에 넣었어요')};
-$('clearOn').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 모두 내림';setTimeout(()=>{b.dataset.sure='';b.textContent='모두 내리기'},3000);return}
+$('clearOn').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르기';setTimeout(()=>{b.dataset.sure='';b.textContent='모두 내리기'},3000);return}
   b.dataset.sure='';b.textContent='모두 내리기';const prev=S.on.slice();S.on=[];save();unlock();renderOn();renderList();toast('모두 내렸어요',()=>{S.on=prev;save();renderOn();renderList();lock()})};
 $('autoFs').checked=pref.autoFs!==false;$('autoFs').onchange=e=>{pref.autoFs=e.target.checked;savePref()};
+$('sndOn').checked=pref.snd!==false;$('sndOn').onchange=e=>{pref.snd=e.target.checked;savePref();if(pref.snd)signal(true)};
+$('vibRow').hidden=!navigator.vibrate;$('vibOn').checked=pref.vib!==false;$('vibOn').onchange=e=>{pref.vib=e.target.checked;savePref();if(pref.vib)signal(true)};
 $('fmt').onchange=()=>{S.fmt=FMTS.includes($('fmt').value)?$('fmt').value:'CODE128';save();renderAll()};
 $('wipe').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 목록 전체 삭제';setTimeout(()=>{b.dataset.sure='';b.textContent='목록 전체 삭제'},3000);return}
   const prev=keepItems();snap(true);S.del=[...S.del,...S.items.map(p=>p.id)].slice(-300);S.items=[];S.chg=Date.now();sorted=null;save();b.dataset.sure='';b.textContent='목록 전체 삭제';renderAll();toast('목록을 모두 지웠어요',undoTo(prev))};
